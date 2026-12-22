@@ -1,0 +1,3 @@
+#!/bin/sh
+
+dotnet format GA01_GameJam_Incremental.slnx --verify-no-changes --severity warn --include Assets/02_Scripts/
