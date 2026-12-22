@@ -36,7 +36,8 @@ public class Meteor : MonoBehaviour
 {
     [SerializeField] private float _fallHeight = 14f;
     [SerializeField] private Ease _fallEase = Ease.InQuad;
-    [SerializeField] private ParticleSystem _body;
+    [Tooltip("착탄하는 순간 사라질 파티클. 미사일 머리와 바람 껍질을 넣는다.")]
+    [SerializeField] private ParticleSystem[] _headParticles;
     [SerializeField] private GameObject _explosionPrefab;
     [SerializeField] private float _explosionBaseRadius = 1.54f;
     [SerializeField] private float _explosionLifetime = 1.5f;
@@ -61,16 +62,19 @@ public class Meteor : MonoBehaviour
         explosion.transform.localScale = Vector3.one * (data.Radius / _explosionBaseRadius);
         Destroy(explosion, _explosionLifetime);
 
-        // 구체 파티클의 남은 수명만 끝낸다. 꼬리와 연기는 스스로 사라진다.
-        _body.Stop(true, ParticleSystemStopBehavior.StopEmitting);
-        var particles = new ParticleSystem.Particle[_body.particleCount];
-        int count = _body.GetParticles(particles);
-        for (int i = 0; i < count; i++)
+        // 머리와 껍질의 남은 수명을 끝낸다. 리본 꼬리도 함께 사라지고, 불티만 남아 스스로 꺼진다.
+        foreach (ParticleSystem head in _headParticles)
         {
-            particles[i].remainingLifetime = 0f;
-        }
+            head.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            var particles = new ParticleSystem.Particle[head.particleCount];
+            int count = head.GetParticles(particles);
+            for (int i = 0; i < count; i++)
+            {
+                particles[i].remainingLifetime = 0f;
+            }
 
-        _body.SetParticles(particles, count);
+            head.SetParticles(particles, count);
+        }
 
         Destroy(gameObject, _destroyDelayAfterImpact);
     }
