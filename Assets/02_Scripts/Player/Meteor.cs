@@ -30,6 +30,7 @@ public readonly struct MeteorLaunchData
 
 /// <summary>
 /// 착탄 위치 위에서 떨어지고, 낙하 트윈이 끝나는 순간 범위 피해를 요청하고 폭발을 만든다.
+/// 미사일이 여러 발이어도 연출일 뿐이며, 피해와 폭발은 가운데에서 한 번이다.
 /// 풀링하지 않으며, 꼬리가 사라질 시간을 두고 파괴한다.
 /// </summary>
 public class Meteor : MonoBehaviour
@@ -38,6 +39,10 @@ public class Meteor : MonoBehaviour
     [SerializeField] private Ease _fallEase = Ease.InQuad;
     [Tooltip("착탄하는 순간 사라질 파티클. 미사일 머리와 바람 껍질을 넣는다.")]
     [SerializeField] private ParticleSystem[] _headParticles;
+    [Tooltip("조준 원 안에 같은 간격으로 흩어 놓을 미사일. 비워 두면 가운데로 한 발이 떨어진다.")]
+    [SerializeField] private Transform[] _scatteredMissiles;
+    [Tooltip("흩어지는 거리. 공격 반경에 대한 비율이다.")]
+    [SerializeField, Range(0f, 1f)] private float _scatterRatio = 0.5f;
     [SerializeField] private GameObject _explosionPrefab;
     [SerializeField] private float _explosionBaseRadius = 1.54f;
     [SerializeField] private float _explosionLifetime = 1.5f;
@@ -51,6 +56,13 @@ public class Meteor : MonoBehaviour
     private async UniTaskVoid FallAsync(MeteorLaunchData data)
     {
         transform.position = data.ImpactPoint + Vector3.up * _fallHeight;
+
+        for (int i = 0; i < _scatteredMissiles.Length; i++)
+        {
+            Quaternion direction = Quaternion.Euler(0f, 360f / _scatteredMissiles.Length * i, 0f);
+            Vector3 offset = direction * Vector3.forward * (data.Radius * _scatterRatio);
+            _scatteredMissiles[i].position = transform.position + offset;
+        }
 
         await transform.DOMove(data.ImpactPoint, data.FallDuration)
             .SetEase(_fallEase)

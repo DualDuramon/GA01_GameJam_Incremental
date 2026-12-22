@@ -3664,7 +3664,14 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   _aimCircle: {fileID: 656098042}
-  _meteorPrefab: {fileID: 59365532293840526, guid: 27b2c503300e7ba4681ca5335350a921, type: 3}
+  _meteorPrefabs:
+  - {fileID: 59365532293840526, guid: 27b2c503300e7ba4681ca5335350a921, type: 3}
+  - {fileID: 59365532293840526, guid: 27b2c503300e7ba4681ca5335350a921, type: 3}
+  - {fileID: 59365532293840526, guid: 27b2c503300e7ba4681ca5335350a921, type: 3}
+  - {fileID: 7198686392314908199, guid: 8eae441716b06d94489fa02773ffc40d, type: 3}
+  - {fileID: 7198686392314908199, guid: 8eae441716b06d94489fa02773ffc40d, type: 3}
+  - {fileID: 7198686392314908199, guid: 8eae441716b06d94489fa02773ffc40d, type: 3}
+  - {fileID: 6919108431130029611, guid: ea2d4473b33cedc4b87a86355c7dc81e, type: 3}
   _monsterRegistry: {fileID: 563976397}
 --- !u!114 &6226074886574193452
 MonoBehaviour:

@@ -13,7 +13,8 @@ public class PlayerNormalAttack : MonoBehaviour
     [SerializeField] private Camera _camera;
     [SerializeField] private LayerMask _groundLayer;
     [SerializeField] private UI_AimCircle _aimCircle;
-    [SerializeField] private Meteor _meteorPrefab;
+    [Tooltip("마법 단계별 프리팹. 1단계부터 순서대로 넣는다. 단계가 더 많으면 마지막 것을 쓴다.")]
+    [SerializeField] private Meteor[] _meteorPrefabs;
     [SerializeField] private MonsterRegistry _monsterRegistry;
 
     private float _nextFireTime;
@@ -91,7 +92,8 @@ public class PlayerNormalAttack : MonoBehaviour
             _upgrade.FallDuration,
             _monsterRegistry);
 
-        Meteor meteor = Instantiate(_meteorPrefab);
+        int prefabIndex = Mathf.Min(_upgrade.MagicStage, _meteorPrefabs.Length) - 1;
+        Meteor meteor = Instantiate(_meteorPrefabs[prefabIndex]);
         meteor.Launch(launchData);
     }
 }
