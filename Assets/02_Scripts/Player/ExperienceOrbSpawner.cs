@@ -9,7 +9,6 @@ using Random = UnityEngine.Random;
 public class ExperienceOrbSpawner : MonoBehaviour
 {
     [SerializeField] private MonsterRegistry _monsterRegistry;
-    [SerializeField] private PlayerExperience _playerExperience;
     [SerializeField] private ExperienceOrbData _data;
     [SerializeField] private ParticleSystem _arrivalEffect;
     [SerializeField] private Transform _target;
@@ -71,7 +70,7 @@ public class ExperienceOrbSpawner : MonoBehaviour
             pool,
             orb =>
             {
-                _playerExperience.Gain(value);
+                CurrencyManager.Instance.GainExperience(value);
                 PlayArrivalEffect();
                 pool.Release(orb);
             },
@@ -104,10 +103,10 @@ public class ExperienceOrbSpawner : MonoBehaviour
 
     private void HandleInterrupted(ExperienceOrb orb, Experience value)
     {
-        // 씬이나 앱이 끝날 때는 이미 파괴되었을 수 있다.
-        if (_playerExperience != null)
+        // 앱이 끝날 때는 이미 파괴되었을 수 있다.
+        if (CurrencyManager.Instance != null)
         {
-            _playerExperience.Gain(value);
+            CurrencyManager.Instance.GainExperience(value);
         }
 
         // 꺼지는 도중에는 SetActive를 부를 수 없어 풀에 돌려보내지 못한다.

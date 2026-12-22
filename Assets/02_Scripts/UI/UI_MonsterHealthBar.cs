@@ -40,9 +40,9 @@ public class UI_MonsterHealthBar : MonoBehaviour
         transform.rotation = _cameraTransform.rotation;
     }
 
-    public void Show(int currentHp, int maxHp)
+    public void Show(double currentHp, double maxHp)
     {
-        float ratio = Mathf.Clamp01((float)currentHp / maxHp);
+        float ratio = Mathf.Clamp01((float)(currentHp / maxHp));
         _fill.localScale = new Vector3(ratio, 1f, 1f);
 
         _hideTime = Time.time + _visibleDuration;

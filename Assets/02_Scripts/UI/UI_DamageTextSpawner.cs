@@ -41,7 +41,7 @@ public class UI_DamageTextSpawner : MonoBehaviour
         _monsterRegistry.MonsterDamaged -= HandleMonsterDamaged;
     }
 
-    private void HandleMonsterDamaged(Monster monster, int damage)
+    private void HandleMonsterDamaged(Monster monster, double damage)
     {
         Vector3 position = monster.transform.position + Vector3.up * _heightOffset;
         _pool.Get().Play(damage, position, _cameraTransform.rotation, _release);

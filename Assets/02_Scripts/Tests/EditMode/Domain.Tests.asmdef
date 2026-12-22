@@ -3,6 +3,7 @@
     "rootNamespace": "",
     "references": [
         "Domain",
+        "UseCase",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

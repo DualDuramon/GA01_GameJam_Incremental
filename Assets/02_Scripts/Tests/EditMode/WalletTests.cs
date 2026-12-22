@@ -1,0 +1,55 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+
+/// <summary>
+/// 지갑의 지급과 소비, 알림 시점을 확인한다.
+/// </summary>
+public class WalletTests
+{
+    private Wallet _wallet;
+    private List<double> _notified;
+
+    [SetUp]
+    public void SetUp()
+    {
+        _wallet = new Wallet();
+        _notified = new List<double>();
+        _wallet.ExperienceChanged += experience => _notified.Add(experience.Amount);
+    }
+
+    [Test]
+    public void StartsAtZero()
+    {
+        Assert.That(_wallet.Experience.Amount, Is.EqualTo(0d));
+    }
+
+    [Test]
+    public void Gain_AddsAmount_AndNotifies()
+    {
+        _wallet.Gain(new Experience(1.25));
+        _wallet.Gain(new Experience(2d));
+
+        Assert.That(_wallet.Experience.Amount, Is.EqualTo(3.25));
+        Assert.That(_notified, Is.EqualTo(new[] { 1.25, 3.25 }));
+    }
+
+    [Test]
+    public void TrySpend_Enough_SubtractsAndNotifies()
+    {
+        _wallet.Gain(new Experience(12.5));
+
+        Assert.That(_wallet.TrySpend(new Experience(10d)), Is.True);
+        Assert.That(_wallet.Experience.Amount, Is.EqualTo(2.5));
+        Assert.That(_notified, Is.EqualTo(new[] { 12.5, 2.5 }));
+    }
+
+    [Test]
+    public void TrySpend_NotEnough_ChangesNothing()
+    {
+        _wallet.Gain(new Experience(9.8));
+
+        Assert.That(_wallet.TrySpend(new Experience(10d)), Is.False);
+        Assert.That(_wallet.Experience.Amount, Is.EqualTo(9.8));
+        Assert.That(_notified, Is.EqualTo(new[] { 9.8 }));
+    }
+}
