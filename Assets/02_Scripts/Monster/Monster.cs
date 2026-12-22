@@ -13,6 +13,7 @@ public class Monster : MonoBehaviour
     [Tooltip("범위 판정에 쓰는 몸통 반경. 칼이나 투구처럼 튀어나온 부분은 제외한다.")]
     [SerializeField, Min(0f)] private float _bodyRadius = 0.3f;
 
+    public MonsterData Data => _data;
     public int CurrentHp { get; private set; }
     public int MaxHp => _data.MaxHp;
     public int ExperienceReward => _data.ExperienceReward;

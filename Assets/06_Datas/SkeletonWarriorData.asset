@@ -14,3 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MonsterData
   _maxHp: 5
   _experienceReward: 1
+  _minWaitDuration: 1
+  _maxWaitDuration: 3
+  _maxConsecutiveWaits: 3
+  _moveChance: 0.5
+  _minMoveDistance: 1
+  _maxMoveDistance: 4
+  _moveSpeed: 1.5
+  _turnSpeed: 360
+  _moveTimeout: 5

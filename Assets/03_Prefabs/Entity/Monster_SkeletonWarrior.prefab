@@ -363,6 +363,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7424775608911457230, guid: 8997ba3131fa115419c0b657fa74a6d9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3252487987733143465}
+    - targetCorrespondingSourceObject: {fileID: 7424775608911457230, guid: 8997ba3131fa115419c0b657fa74a6d9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8772515215461820778}
+    - targetCorrespondingSourceObject: {fileID: 7424775608911457230, guid: 8997ba3131fa115419c0b657fa74a6d9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 308243818330415567}
   m_SourcePrefab: {fileID: 100100000, guid: 8997ba3131fa115419c0b657fa74a6d9, type: 3}
 --- !u!4 &1406352546024743902 stripped
 Transform:
@@ -389,3 +395,37 @@ MonoBehaviour:
   _data: {fileID: 11400000, guid: e3b3b91ad6cb4e34f9fda55f7ca39780, type: 2}
   _healthBar: {fileID: 2786195756625642716}
   _bodyRadius: 0.3
+--- !u!195 &8772515215461820778
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1787804381588306276}
+  m_Enabled: 1
+  m_AgentTypeID: 0
+  m_Radius: 0.3
+  m_Speed: 1.5
+  m_Acceleration: 8
+  avoidancePriority: 50
+  m_AngularSpeed: 360
+  m_StoppingDistance: 0.1
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 2
+  m_BaseOffset: 0
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 4
+--- !u!114 &308243818330415567
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1787804381588306276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5372b20919ffaf4a9c130da9329bb72, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterMovement
