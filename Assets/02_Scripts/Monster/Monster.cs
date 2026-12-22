@@ -16,7 +16,6 @@ public class Monster : MonoBehaviour
     public MonsterData Data => _data;
     public int CurrentHp { get; private set; }
     public int MaxHp => _data.MaxHp;
-    public int ExperienceReward => _data.ExperienceReward;
     public float BodyRadius => _bodyRadius;
     public bool IsDead => CurrentHp <= 0;
 
