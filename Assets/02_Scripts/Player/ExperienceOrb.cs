@@ -6,7 +6,7 @@ using UnityEngine;
 using Random = UnityEngine.Random;
 
 /// <summary>
-/// 경험치 알갱이 하나가 베지어 곡선을 그리며 목표로 빨려 들어가는 연출. 경험치 지급과는 무관하다.
+/// 경험치 구슬 하나가 베지어 곡선을 그리며 목표로 빨려 들어가는 연출. 자기 값은 모르고 도착과 중단만 알린다.
 /// 본체와 꼬리를 Quad 한 장에 그린다. 지나온 쪽으로 Quad를 돌리고 늘리면, 셰이더가 경로를 따라 휜 꼬리를 그린다.
 /// 풀링되므로 활성화될 때 취소 소스를 만들고 비활성화될 때 취소한다.
 /// </summary>
@@ -45,22 +45,25 @@ public class ExperienceOrb : MonoBehaviour
         _cancellation = null;
     }
 
+    /// <summary>
+    /// 도착하면 onArrived를, 도착 전에 꺼지거나 파괴되면 onInterrupted를 부른다. 둘 중 하나만 한 번 부른다.
+    /// </summary>
     public void Play(
         Vector3 start,
         Vector3 end,
         Transform cameraTransform,
-        Action onArrived,
-        Action<ExperienceOrb> onFinished)
+        Action<ExperienceOrb> onArrived,
+        Action<ExperienceOrb> onInterrupted)
     {
-        PlayAsync(start, end, cameraTransform, onArrived, onFinished).Forget();
+        PlayAsync(start, end, cameraTransform, onArrived, onInterrupted).Forget();
     }
 
     private async UniTaskVoid PlayAsync(
         Vector3 start,
         Vector3 end,
         Transform cameraTransform,
-        Action onArrived,
-        Action<ExperienceOrb> onFinished)
+        Action<ExperienceOrb> onArrived,
+        Action<ExperienceOrb> onInterrupted)
     {
         // 화면에서 진행 방향의 수직으로 휘어야 어느 위치에서 출발해도 곡선으로 보인다.
         // 절벽 옆면을 뚫지 않도록 위쪽으로만 휜다.
@@ -81,7 +84,7 @@ public class ExperienceOrb : MonoBehaviour
         Place(cameraPosition, start, start, start);
 
         // 본체가 도착한 뒤에도 꼬리 끝이 따라 들어올 만큼 더 진행한다.
-        await DOVirtual
+        bool isInterrupted = await DOVirtual
             .Float(0f, 1f + _tailLag, duration, t =>
             {
                 float headTime = Mathf.Min(t, 1f);
@@ -94,10 +97,17 @@ public class ExperienceOrb : MonoBehaviour
                     EvaluateCurve(start, control, end, tailTime));
             })
             .SetEase(_ease)
-            .ToUniTask(TweenCancelBehaviour.KillAndCancelAwait, _cancellation.Token);
+            .ToUniTask(TweenCancelBehaviour.KillAndCancelAwait, _cancellation.Token)
+            .SuppressCancellationThrow();
 
-        onArrived();
-        onFinished(this);
+        if (isInterrupted)
+        {
+            onInterrupted(this);
+        }
+        else
+        {
+            onArrived(this);
+        }
     }
 
     /// <summary>

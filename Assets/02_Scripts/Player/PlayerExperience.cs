@@ -2,30 +2,39 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// 누적 경험치를 관리한다. 명단의 사망 알림마다 그 몬스터의 처치 경험치를 더한다.
-/// 누가 처치했는지는 상관하지 않는다.
+/// 현재 경험치와 획득 배율을 보유하고, 지급과 소비를 처리한다.
+/// 소비할 수 있는지는 Experience가 판단한다. 경험치가 어디서 들어오는지는 모른다.
 /// </summary>
 public class PlayerExperience : MonoBehaviour
 {
-    [SerializeField] private MonsterRegistry _monsterRegistry;
+    [Tooltip("지급되는 값에 곱한다. 소비에는 곱하지 않는다.")]
+    [SerializeField] private double _gainMultiplier = 1d;
 
-    public event Action<int> Changed;
+    public event Action<Experience> Changed;
 
-    public int Experience { get; private set; }
+    public Experience Current { get; private set; }
 
-    private void OnEnable()
+    private void OnValidate()
     {
-        _monsterRegistry.MonsterDied += HandleMonsterDied;
+        _gainMultiplier = Math.Max(0d, _gainMultiplier);
     }
 
-    private void OnDisable()
+    public void Gain(Experience baseAmount)
     {
-        _monsterRegistry.MonsterDied -= HandleMonsterDied;
+        Current = Current.Add(baseAmount.Multiply(_gainMultiplier));
+        Changed?.Invoke(Current);
     }
 
-    private void HandleMonsterDied(Monster monster)
+    /// <summary>
+    /// 부족하면 차감하지 않고 false를 돌려준다.
+    /// </summary>
+    public bool TrySpend(Experience cost)
     {
-        Experience += monster.ExperienceReward;
-        Changed?.Invoke(Experience);
+        if (!Current.TrySpend(cost, out Experience remaining))
+            return false;
+
+        Current = remaining;
+        Changed?.Invoke(Current);
+        return true;
     }
 }

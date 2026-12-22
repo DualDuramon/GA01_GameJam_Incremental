@@ -7,7 +7,11 @@ using UnityEngine;
 public class MonsterData : ScriptableObject
 {
     [SerializeField, Min(1)] private int _maxHp = 5;
-    [SerializeField, Min(0)] private int _experienceReward = 1;
+
+    [Header("드랍 - 경험치 구슬 개수")]
+    [SerializeField, Min(0)] private int _smallOrbCount = 1;
+    [SerializeField, Min(0)] private int _mediumOrbCount;
+    [SerializeField, Min(0)] private int _largeOrbCount;
 
     [Header("배회 - 대기")]
     [SerializeField, Min(0f)] private float _minWaitDuration = 1f;
@@ -33,7 +37,10 @@ public class MonsterData : ScriptableObject
     [SerializeField, Min(0f)] private float _moveTimeout = 5f;
 
     public int MaxHp => _maxHp;
-    public int ExperienceReward => _experienceReward;
+
+    public int SmallOrbCount => _smallOrbCount;
+    public int MediumOrbCount => _mediumOrbCount;
+    public int LargeOrbCount => _largeOrbCount;
 
     public float MinWaitDuration => _minWaitDuration;
     public float MaxWaitDuration => _maxWaitDuration;

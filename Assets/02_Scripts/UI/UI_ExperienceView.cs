@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 
 /// <summary>
-/// 누적 경험치를 "EXP 12" 형식으로 표시한다.
+/// 현재 경험치를 "EXP 12" 형식으로 표시한다. 내림과 줄여 쓰기는 Experience가 맡는다.
 /// </summary>
 public class UI_ExperienceView : MonoBehaviour
 {
@@ -12,7 +12,7 @@ public class UI_ExperienceView : MonoBehaviour
     private void OnEnable()
     {
         _experience.Changed += Refresh;
-        Refresh(_experience.Experience);
+        Refresh(_experience.Current);
     }
 
     private void OnDisable()
@@ -20,7 +20,7 @@ public class UI_ExperienceView : MonoBehaviour
         _experience.Changed -= Refresh;
     }
 
-    private void Refresh(int experience)
+    private void Refresh(Experience experience)
     {
         _text.text = $"EXP {experience}";
     }
