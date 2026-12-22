@@ -56,8 +56,9 @@ public class PlayerNormalAttack : MonoBehaviour
 
         if (isValid)
         {
-            bool isReady = Time.time >= _nextFireTime;
-            _aimCircle.Show(aimPoint, _data.Radius, isReady);
+            float remaining = _nextFireTime - Time.time;
+            float progress = 1f - Mathf.Clamp01(remaining / _data.Cooldown);
+            _aimCircle.Show(aimPoint, _data.Radius, progress);
         }
         else
         {
