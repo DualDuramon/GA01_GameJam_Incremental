@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 살아 있는 몬스터 명단. 원형 범위 피해를 적용하고, 피격과 사망을 바깥에 알린다.
+/// 살아 있는 몬스터 명단. 원형 범위 피해를 적용하고, 피격과 사망, 마릿수 변화를 바깥에 알린다.
 /// 누가 공격했는지, 경험치나 UI는 모른다.
 /// </summary>
 public class MonsterRegistry : MonoBehaviour
@@ -12,6 +12,9 @@ public class MonsterRegistry : MonoBehaviour
 
     public event Action<Monster, int> MonsterDamaged;
     public event Action<Monster> MonsterDied;
+    public event Action<int> AliveCountChanged;
+
+    public int AliveCount => _monsters.Count;
 
     private void Awake()
     {
@@ -28,6 +31,7 @@ public class MonsterRegistry : MonoBehaviour
             return;
 
         _monsters.Add(monster);
+        AliveCountChanged?.Invoke(AliveCount);
     }
 
     /// <summary>
@@ -55,6 +59,7 @@ public class MonsterRegistry : MonoBehaviour
             {
                 _monsters.RemoveAt(i);
                 MonsterDied?.Invoke(monster);
+                AliveCountChanged?.Invoke(AliveCount);
             }
         }
     }
