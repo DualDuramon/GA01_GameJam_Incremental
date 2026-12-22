@@ -9,7 +9,7 @@ using UnityEngine.InputSystem.Controls;
 /// </summary>
 public class PlayerNormalAttack : MonoBehaviour
 {
-    [SerializeField] private NormalAttackData _data;
+    [SerializeField] private PlayerUpgrade _upgrade;
     [SerializeField] private Camera _camera;
     [SerializeField] private LayerMask _groundLayer;
     [SerializeField] private UI_AimCircle _aimCircle;
@@ -17,6 +17,9 @@ public class PlayerNormalAttack : MonoBehaviour
     [SerializeField] private MonsterRegistry _monsterRegistry;
 
     private float _nextFireTime;
+
+    // 마지막 발사의 재발사 시간. 대기 중에 강화를 사도 진행도가 뒤로 줄지 않게 한다.
+    private float _currentCooldown;
 
     private void Update()
     {
@@ -57,8 +60,8 @@ public class PlayerNormalAttack : MonoBehaviour
         if (isValid)
         {
             float remaining = _nextFireTime - Time.time;
-            float progress = 1f - Mathf.Clamp01(remaining / _data.Cooldown);
-            _aimCircle.Show(aimPoint, _data.Radius, progress);
+            float progress = remaining > 0f ? 1f - Mathf.Clamp01(remaining / _currentCooldown) : 1f;
+            _aimCircle.Show(aimPoint, _upgrade.Radius, progress);
         }
         else
         {
@@ -78,13 +81,14 @@ public class PlayerNormalAttack : MonoBehaviour
         if (!leftButton.wasPressedThisFrame && !leftButton.isPressed)
             return;
 
-        _nextFireTime = Time.time + _data.Cooldown;
+        _currentCooldown = _upgrade.Cooldown;
+        _nextFireTime = Time.time + _currentCooldown;
 
         var launchData = new MeteorLaunchData(
             aimPoint,
-            _data.Damage,
-            _data.Radius,
-            _data.FallDuration,
+            _upgrade.Damage,
+            _upgrade.Radius,
+            _upgrade.FallDuration,
             _monsterRegistry);
 
         Meteor meteor = Instantiate(_meteorPrefab);

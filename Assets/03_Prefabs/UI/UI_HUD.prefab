@@ -2424,7 +2424,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f7e8e96575dbf564fb04e8de3473baee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_ExperienceView
-  _experience: {fileID: 0}
   _text: {fileID: 2376545211309609941}
 --- !u!1 &5854200100716063605
 GameObject:
@@ -4660,6 +4659,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2316873196828794654}
     m_Modifications:
+    - target: {fileID: 3625717063195766401, guid: 4bb3c0581587a33458a242b618bbdc8b, type: 3}
+      propertyPath: _type
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 162981195445469487, guid: 4bb3c0581587a33458a242b618bbdc8b, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -4802,6 +4805,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2316873196828794654}
     m_Modifications:
+    - target: {fileID: 3625717063195766401, guid: 4bb3c0581587a33458a242b618bbdc8b, type: 3}
+      propertyPath: _type
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 162981195445469487, guid: 4bb3c0581587a33458a242b618bbdc8b, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -4944,6 +4951,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2316873196828794654}
     m_Modifications:
+    - target: {fileID: 3625717063195766401, guid: 4bb3c0581587a33458a242b618bbdc8b, type: 3}
+      propertyPath: _isLocked
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 162981195445469487, guid: 4bb3c0581587a33458a242b618bbdc8b, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -5086,6 +5097,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2316873196828794654}
     m_Modifications:
+    - target: {fileID: 3625717063195766401, guid: 4bb3c0581587a33458a242b618bbdc8b, type: 3}
+      propertyPath: _isLocked
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 162981195445469487, guid: 4bb3c0581587a33458a242b618bbdc8b, type: 3}
       propertyPath: m_Sprite
       value: 

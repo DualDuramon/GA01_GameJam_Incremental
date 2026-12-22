@@ -3632,6 +3632,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5104647300794602562, guid: 2dfdbd7aefda9624d90b27f4c757f88a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6226074886574193450}
+    - targetCorrespondingSourceObject: {fileID: 5104647300794602562, guid: 2dfdbd7aefda9624d90b27f4c757f88a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6226074886574193452}
   m_SourcePrefab: {fileID: 100100000, guid: 2dfdbd7aefda9624d90b27f4c757f88a, type: 3}
 --- !u!1 &2474165301122452305 stripped
 GameObject:
@@ -3655,7 +3658,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4430f13aeb0fe948a74084e6a57fdf1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerNormalAttack
-  _data: {fileID: 11400000, guid: ceb0efcc771d2884a91e5009d23fd5cf, type: 2}
+  _upgrade: {fileID: 6226074886574193452}
   _camera: {fileID: 330585545}
   _groundLayer:
     serializedVersion: 2
@@ -3663,6 +3666,18 @@ MonoBehaviour:
   _aimCircle: {fileID: 656098042}
   _meteorPrefab: {fileID: 59365532293840526, guid: 27b2c503300e7ba4681ca5335350a921, type: 3}
   _monsterRegistry: {fileID: 563976397}
+--- !u!114 &6226074886574193452
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2474165301122452305}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1e18ecec7e26a74db985708993f0f7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerUpgrade
 --- !u!4 &7690592433704075841 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6423327421357493895, guid: 2dfdbd7aefda9624d90b27f4c757f88a, type: 3}
