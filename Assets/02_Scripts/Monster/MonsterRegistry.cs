@@ -10,7 +10,7 @@ public class MonsterRegistry : MonoBehaviour
 {
     private readonly List<Monster> _monsters = new();
 
-    public event Action<Monster, int> MonsterDamaged;
+    public event Action<Monster, double> MonsterDamaged;
     public event Action<Monster> MonsterDied;
     public event Action<int> AliveCountChanged;
 
@@ -37,7 +37,7 @@ public class MonsterRegistry : MonoBehaviour
     /// <summary>
     /// 바닥 평면 거리로 판정한다. 몸통 둘레가 원에 조금이라도 닿으면 명중이다.
     /// </summary>
-    public void ApplyCircleDamage(Vector3 center, float radius, int damage)
+    public void ApplyCircleDamage(Vector3 center, float radius, double damage)
     {
         // 판정 도중 죽은 몬스터를 명단에서 빼므로 뒤에서부터 돈다.
         for (int i = _monsters.Count - 1; i >= 0; i--)

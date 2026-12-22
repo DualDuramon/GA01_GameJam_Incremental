@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 /// <summary>
@@ -6,7 +7,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "MonsterData", menuName = "Data/Monster Data")]
 public class MonsterData : ScriptableObject
 {
-    [SerializeField, Min(1)] private int _maxHp = 5;
+    [SerializeField] private double _maxHp = 5d;
 
     [Header("드랍 - 경험치 구슬 개수")]
     [SerializeField, Min(0)] private int _smallOrbCount = 1;
@@ -36,7 +37,7 @@ public class MonsterData : ScriptableObject
     [Tooltip("이 시간 안에 도착하지 못하면 그 자리에 멈춘다.")]
     [SerializeField, Min(0f)] private float _moveTimeout = 5f;
 
-    public int MaxHp => _maxHp;
+    public double MaxHp => _maxHp;
 
     public int SmallOrbCount => _smallOrbCount;
     public int MediumOrbCount => _mediumOrbCount;
@@ -55,6 +56,7 @@ public class MonsterData : ScriptableObject
 
     private void OnValidate()
     {
+        _maxHp = Math.Max(1d, _maxHp);
         _maxWaitDuration = Mathf.Max(_minWaitDuration, _maxWaitDuration);
         _maxMoveDistance = Mathf.Max(_minMoveDistance, _maxMoveDistance);
     }

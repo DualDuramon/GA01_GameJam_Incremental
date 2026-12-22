@@ -29,19 +29,19 @@ public class UI_DamageText : MonoBehaviour
         _cancellation = null;
     }
 
-    public void Play(int damage, Vector3 position, Quaternion rotation, Action<UI_DamageText> onFinished)
+    public void Play(double damage, Vector3 position, Quaternion rotation, Action<UI_DamageText> onFinished)
     {
         PlayAsync(damage, position, rotation, onFinished).Forget();
     }
 
     private async UniTaskVoid PlayAsync(
-        int damage,
+        double damage,
         Vector3 position,
         Quaternion rotation,
         Action<UI_DamageText> onFinished)
     {
         transform.SetPositionAndRotation(position, rotation);
-        _text.text = damage.ToString();
+        _text.text = NumberFormatter.FormatFloor(damage);
         _text.alpha = 1f;
 
         // 떠오르기와 투명해지기를 하나로 묶어 그것만 기다린다.

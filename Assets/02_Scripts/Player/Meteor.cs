@@ -8,14 +8,14 @@ using UnityEngine;
 public readonly struct MeteorLaunchData
 {
     public readonly Vector3 ImpactPoint;
-    public readonly int Damage;
+    public readonly double Damage;
     public readonly float Radius;
     public readonly float FallDuration;
     public readonly MonsterRegistry Registry;
 
     public MeteorLaunchData(
         Vector3 impactPoint,
-        int damage,
+        double damage,
         float radius,
         float fallDuration,
         MonsterRegistry registry)

@@ -6,18 +6,21 @@ using UnityEngine;
 /// </summary>
 public class UI_ExperienceView : MonoBehaviour
 {
-    [SerializeField] private PlayerExperience _experience;
     [SerializeField] private TMP_Text _text;
+
+    private Wallet _wallet;
 
     private void OnEnable()
     {
-        _experience.Changed += Refresh;
-        Refresh(_experience.Current);
+        // 꺼질 때 매니저가 이미 파괴되었을 수 있으므로 구독한 지갑을 보관한다.
+        _wallet = CurrencyManager.Instance.Wallet;
+        _wallet.ExperienceChanged += Refresh;
+        Refresh(_wallet.Experience);
     }
 
     private void OnDisable()
     {
-        _experience.Changed -= Refresh;
+        _wallet.ExperienceChanged -= Refresh;
     }
 
     private void Refresh(Experience experience)

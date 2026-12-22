@@ -14,10 +14,10 @@ public class Monster : MonoBehaviour
     [SerializeField, Min(0f)] private float _bodyRadius = 0.3f;
 
     public MonsterData Data => _data;
-    public int CurrentHp { get; private set; }
-    public int MaxHp => _data.MaxHp;
+    public double CurrentHp { get; private set; }
+    public double MaxHp => _data.MaxHp;
     public float BodyRadius => _bodyRadius;
-    public bool IsDead => CurrentHp <= 0;
+    public bool IsDead => CurrentHp <= 0d;
 
     private void OnEnable()
     {
@@ -28,7 +28,7 @@ public class Monster : MonoBehaviour
     /// 피해를 받는다. 이번 피해로 죽었으면 true를 돌려준다.
     /// 이미 죽은 몬스터는 피해를 무시한다.
     /// </summary>
-    public bool TakeDamage(int damage)
+    public bool TakeDamage(double damage)
     {
         if (IsDead)
             return false;
