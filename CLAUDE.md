@@ -8,6 +8,10 @@
 - 코드를 작성할 땐 SOLID 원칙을 지키되 과도한 추상화는 하지 않는다.
 - 재사용하지 않는 로직은 과도하게 추상화하지 않는다. 한곳에서만 쓰는 로직을 잘게 쪼개 헬퍼를 늘리지 않는다.
 - 분리는 1~3단계까지만 한다. `Update` → `HandleClick` → ... 처럼 1~3단계 안에서 끝내고, 그 아래로 더 파고들지 않는다.
+- C# 이벤트는 듣는 쪽이 여럿이거나 의존 방향상 꼭 필요할 때만 쓴다. 이벤트를 받아 그대로 다시 내보내는 중계 계층은 만들지 않는다. 같은 프리팹 안의 1:1 관계는 직접 호출을 먼저 검토한다.
+- `for`·`foreach`는 본문이 한 줄이어도 항상 중괄호(`{}`)를 쓴다.
+- `if`는 `return`·`continue` 한 줄로 끝나는 조기 리턴만 중괄호를 생략하고, 나머지는 `else`를 포함해 모두 중괄호를 쓴다.
+- 코드는 적당히 줄바꿈해 가독성을 챙긴다. 긴 인자 목록, 조건식, 트윈 체인은 줄을 나누고, 논리 단위 사이에는 빈 줄을 둔다.
 - 사용자 명령을 수행하거나 계획을 작성하다가 애매한 사항이 생기면 사용자에게 마저 질문한다.
 - 계획 모드 중에는 최소 4개 이상의 질문을 한다.
 
@@ -81,7 +85,7 @@
 - `Assets/99_ExternalAssets/`와 `Assets/Plugins/`는 외부 에셋이다. 원본은 수정하지 않고, 바꿔야 하면 프로젝트 폴더에 Prefab Variant나 복사본을 만든다.
 - 해골 프리팹은 `Assets/99_ExternalAssets/PolysplitGames/LowPolyMedievalFantasyBipedCreatures/`에 있다. 트윈은 설치된 DOTween Pro를 쓴다.
 - 입력은 새 Input System 전용이다. `UnityEngine.Input`은 런타임 예외를 낸다.
-- WebGL 스레드가 꺼져 있다. `Thread`나 `Task.Run` 대신 코루틴이나 `Awaitable`을 쓴다.
+- WebGL 스레드가 꺼져 있다. `Thread`나 `Task.Run` 대신 UniTask를 쓴다. UniTask의 스레드 풀 기능(`RunOnThreadPool`, `SwitchToThreadPool`)도 쓰지 않는다.
 - 에셋을 옮기거나 지울 때는 `.meta` 파일도 함께 처리한다.
 
 ## 커밋
