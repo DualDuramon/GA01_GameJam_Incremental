@@ -10,19 +10,30 @@ using UnityEngine;
 public class AccountManager : MonoBehaviour
 {
     [SerializeField] private UpgradeSpecData _upgradeSpecData;
+    [Tooltip("서버 주소. 공개할 때는 https 주소로 바꾼다.")]
+    [SerializeField] private string _serverUrl = "http://127.0.0.1:8000";
 
     private SignUpUseCase _signUpUseCase;
     private LoginUseCase _loginUseCase;
+    private GameClock _clock;
 
     private void Awake()
     {
         LoginSession.PlayerData = null;
+        LoginSession.Clock = null;
 
-        var accountRepository = new LocalAccountRepository(new PlayerPrefsStore());
+        // 서버 시각에는 데이터를 불러올 때 맞춘다.
+        _clock = new GameClock(() => Time.realtimeSinceStartupAsDouble);
+
+        // 이전 계정의 토큰이 남지 않도록 이 씬이 열릴 때마다 새로 만든다.
+        var client = new ServerClient(_serverUrl);
+        var accountRepository = new ServerAccountRepository(client);
         _signUpUseCase = new SignUpUseCase(accountRepository);
+
+        // 계정은 토큰으로 구분하므로 계정 ID를 쓰지 않는다.
         _loginUseCase = new LoginUseCase(
             accountRepository,
-            new LocalPlayerDataFactory(_upgradeSpecData).Create);
+            _ => CreatePlayerData(new ServerPlayerDataRepository(client, _clock, _upgradeSpecData)));
     }
 
     /// <summary>
@@ -59,6 +70,7 @@ public class AccountManager : MonoBehaviour
                 await _loginUseCase.ExecuteAsync(email, password, cancellationToken);
 
             LoginSession.PlayerData = playerData;
+            LoginSession.Clock = _clock;
             return result;
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
@@ -66,5 +78,12 @@ public class AccountManager : MonoBehaviour
             Debug.LogException(exception, this);
             return AccountResult.Failed;
         }
+    }
+    /// <summary>
+    /// 저장소 하나가 재화, 강화, 진행을 모두 맡아 요청 하나로 주고받는다.
+    /// </summary>
+    private static PlayerData CreatePlayerData(ServerPlayerDataRepository repository)
+    {
+        return new PlayerData(repository, repository, repository, repository);
     }
 }

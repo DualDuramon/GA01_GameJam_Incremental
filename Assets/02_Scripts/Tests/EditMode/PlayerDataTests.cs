@@ -2,10 +2,13 @@ using System;
 using NUnit.Framework;
 
 /// <summary>
-/// 셋을 함께 불러오고 저장하는 규칙과, 저장하지 않은 변화를 기억하는지 확인한다.
+/// 셋을 함께 불러오고 저장하는 규칙과, 얻은 재화를 저장 요청 없이도 알아채는지 확인한다.
 /// </summary>
 public class PlayerDataTests
 {
+    // 어떤 저장 간격보다도 긴 시각.
+    private const double Later = 10000d;
+
     private PlayerDataFakes _fakes;
 
     [SetUp]
@@ -27,7 +30,7 @@ public class PlayerDataTests
         Assert.That(data.Wallet.Jam, Is.EqualTo(3d));
         Assert.That(data.Levels.Damage, Is.EqualTo(4));
         Assert.That(data.Progress.Stage, Is.EqualTo(2));
-        Assert.That(data.HasUnsavedChanges, Is.False);
+        Assert.That(data.SaveScheduler.ShouldSend(Later), Is.False);
         Assert.That(_fakes.Store.BackUpCount, Is.EqualTo(0));
     }
 
@@ -70,7 +73,7 @@ public class PlayerDataTests
         _fakes.Upgrade.CanSave = upgrade;
         _fakes.Progress.CanSave = progress;
 
-        Assert.That(data.Save(), Is.False);
+        Assert.That(_fakes.Save(data), Is.EqualTo(SaveResult.Failed));
         Assert.That(_fakes.Store.CommitCount, Is.EqualTo(0));
     }
 
@@ -80,12 +83,12 @@ public class PlayerDataTests
         PlayerData data = _fakes.CreateLoaded();
 
         data.Wallet.Gain(new Experience(1d));
-        Assert.That(data.HasUnsavedChanges, Is.True);
-        Assert.That(data.Save(), Is.True);
-        Assert.That(data.HasUnsavedChanges, Is.False);
+        Assert.That(data.SaveScheduler.ShouldSend(Later), Is.True);
+        Assert.That(_fakes.Save(data), Is.EqualTo(SaveResult.Saved));
+        Assert.That(data.SaveScheduler.ShouldSend(Later), Is.False);
 
         data.Wallet.GainJam(1d);
-        Assert.That(data.HasUnsavedChanges, Is.True);
+        Assert.That(data.SaveScheduler.ShouldSend(Later), Is.True);
         Assert.That(_fakes.Store.CommitCount, Is.EqualTo(1));
     }
 
@@ -94,9 +97,19 @@ public class PlayerDataTests
     {
         PlayerData data = _fakes.CreateLoaded();
         data.Wallet.Gain(new Experience(1d));
-        _fakes.Store.CanCommit = false;
+        _fakes.Store.CommitResult = SaveResult.Failed;
 
-        Assert.That(data.Save(), Is.False);
-        Assert.That(data.HasUnsavedChanges, Is.True);
+        Assert.That(_fakes.Save(data), Is.EqualTo(SaveResult.Failed));
+        Assert.That(data.SaveScheduler.ShouldSend(Later), Is.True);
+    }
+
+    [Test]
+    public void Load_FetchFails_ThrowsWithoutStartingFromBeginning()
+    {
+        _fakes.Store.FetchException = new InvalidOperationException();
+        _fakes.Currency.CanLoad = false;
+
+        Assert.Throws<InvalidOperationException>(() => _fakes.CreateLoaded());
+        Assert.That(_fakes.Store.BackUpCount, Is.EqualTo(0));
     }
 }

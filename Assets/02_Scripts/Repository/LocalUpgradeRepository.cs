@@ -4,7 +4,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 
 /// <summary>
-/// 서버가 생기기 전까지 쓰는 로컬 구현. 기획 데이터는 에셋에서 읽고, 레벨은 이 기기에 저장한다.
+/// 에디터의 테스트 데이터에 쓰는 로컬 구현. 기획 데이터는 에셋에서 읽고, 레벨은 이 기기에 저장한다.
 /// </summary>
 public class LocalUpgradeRepository : IUpgradeRepository
 {

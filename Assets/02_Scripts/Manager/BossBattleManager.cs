@@ -41,7 +41,7 @@ public class BossBattleManager : MonoBehaviour
     /// </summary>
     public bool CanChallenge => !_isInProgress
         && _fieldManager.IsHunting
-        && ProgressManager.Instance.Progress.GetRecoveryRemaining(DateTime.UtcNow) <= TimeSpan.Zero;
+        && ProgressManager.Instance.Progress.GetRecoveryRemaining(PlayerDataManager.Instance.UtcNow) <= TimeSpan.Zero;
 
     /// <summary>
     /// 보스가 움직이기 시작한 뒤부터 승패가 정해질 때까지 true다.

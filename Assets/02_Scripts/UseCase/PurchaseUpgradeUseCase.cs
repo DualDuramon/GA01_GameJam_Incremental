@@ -24,7 +24,7 @@ public class PurchaseUpgradeUseCase
             return false;
 
         _playerData.Levels.Increase(type);
-        _playerData.Save();
+        _playerData.RequestSave(SaveTiming.Batched);
         return true;
     }
 }

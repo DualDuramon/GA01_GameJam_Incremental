@@ -27,7 +27,8 @@ public class UI_BossButton : MonoBehaviour
         _challengeButton.interactable = _battleManager.CanChallenge;
 
         // 0초로 보이는데 잠겨 있는 순간이 없도록 올림한다.
-        TimeSpan remaining = ProgressManager.Instance.Progress.GetRecoveryRemaining(DateTime.UtcNow);
+        TimeSpan remaining = ProgressManager.Instance.Progress.GetRecoveryRemaining(
+            PlayerDataManager.Instance.UtcNow);
         int seconds = (int)Math.Ceiling(remaining.TotalSeconds);
 
         if (seconds == _shownSeconds)
