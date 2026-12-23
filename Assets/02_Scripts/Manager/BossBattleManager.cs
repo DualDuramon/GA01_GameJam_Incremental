@@ -43,6 +43,11 @@ public class BossBattleManager : MonoBehaviour
         && _fieldManager.IsHunting
         && ProgressManager.Instance.Progress.GetRecoveryRemaining(DateTime.UtcNow) <= TimeSpan.Zero;
 
+    /// <summary>
+    /// 보스가 움직이기 시작한 뒤부터 승패가 정해질 때까지 true다.
+    /// </summary>
+    public bool IsFighting => ProgressManager.Instance.Progress.IsInBossBattle;
+
     public void Challenge()
     {
         if (!CanChallenge)
@@ -50,6 +55,18 @@ public class BossBattleManager : MonoBehaviour
 
         _isInProgress = true;
         RunBattleAsync(destroyCancellationToken).Forget();
+    }
+
+    /// <summary>
+    /// 싸우는 중에 나가면 패배로 저장한다. 진입 전환 중이거나 승패가 정해진 뒤에는 아무것도 하지 않는다.
+    /// 결과 화면을 띄우거나 전투를 멈추지 않으므로, 게임을 멈춘 채 씬을 떠날 때만 부른다.
+    /// </summary>
+    public void Forfeit()
+    {
+        if (!IsFighting)
+            return;
+
+        SaveDefeat();
     }
 
     private async UniTaskVoid RunBattleAsync(CancellationToken cancellationToken)
@@ -66,6 +83,9 @@ public class BossBattleManager : MonoBehaviour
 
         _playerAttack.SetLocked(false);
         _companionManager.SetLocked(false);
+
+        // 싸우다 게임이 꺼져도 패배로 처리할 수 있도록 보스가 움직이기 전에 저장한다.
+        ProgressManager.Instance.BeginBossBattle();
         _bossAI.Begin();
 
         // 피해는 Update와 LateUpdate(검기)에서 들어온다. 프레임 끝에 확인해야 동시에 쓰러진 것을 알 수 있다.
@@ -128,24 +148,25 @@ public class BossBattleManager : MonoBehaviour
 
     private void HandleVictory()
     {
-        // 경험치는 구슬이 도착할 때 들어온다. 여기서는 표시할 합계만 계산한다.
+        // 보유량은 구슬이 도착할 때 오르지만, 게임이 꺼져도 잃지 않도록 합계를 지금 저장한다.
         Experience experience = CurrencyManager.Instance.GetGainAmount(_orbSpawner.GetTotalValue(_boss));
         double jam = _boss.Data.Jam;
-        CurrencyManager.Instance.GainJam(jam);
-
         PlayerProgress progress = ProgressManager.Instance.Progress;
         int previousStage = progress.Stage;
-        progress.AdvanceStage();
+
+        ProgressManager.Instance.WinBossBattle(experience, jam);
 
         _result.ShowVictory(experience, jam, previousStage, progress.Stage);
     }
 
     private void HandleDefeat()
     {
-        ProgressManager.Instance.Progress.StartRecovery(
-            DateTime.UtcNow,
-            TimeSpan.FromSeconds(_data.RecoveryDuration));
-
+        SaveDefeat();
         _result.ShowDefeat();
+    }
+
+    private void SaveDefeat()
+    {
+        ProgressManager.Instance.LoseBossBattle(TimeSpan.FromSeconds(_data.RecoveryDuration));
     }
 }

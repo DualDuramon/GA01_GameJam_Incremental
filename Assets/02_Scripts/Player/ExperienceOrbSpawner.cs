@@ -96,7 +96,7 @@ public class ExperienceOrbSpawner : MonoBehaviour
             orb =>
             {
                 _flyingOrbCount--;
-                CurrencyManager.Instance.GainExperience(value);
+                CurrencyManager.Instance.ReceiveOrb(value);
                 PlayArrivalEffect();
                 pool.Release(orb);
             },
@@ -138,7 +138,7 @@ public class ExperienceOrbSpawner : MonoBehaviour
         // 앱이 끝날 때는 이미 파괴되었을 수 있다.
         if (CurrencyManager.Instance != null)
         {
-            CurrencyManager.Instance.GainExperience(value);
+            CurrencyManager.Instance.ReceiveOrb(value);
         }
 
         // 꺼지는 도중에는 SetActive를 부를 수 없어 풀에 돌려보내지 못한다.

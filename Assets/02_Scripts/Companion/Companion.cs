@@ -42,8 +42,10 @@ public class Companion : MonoBehaviour
             Debug.LogError($"{name}: 공격 부품(ICompanionAttack)이 없습니다.", this);
         }
 
-        // 해금하기 전에는 줄지 않으므로, 해금한 순간부터 첫 공격까지의 시간이 된다.
-        RemainingTime = _spec.FirstAttackDelay;
+        // 첫 공격 시간은 해금한 뒤 한 번만 쓴다. 해금하기 전에는 줄지 않으므로 해금한 순간부터 센다.
+        // 이미 해금한 채 시작하면 한 주기를 처음부터 세어, 다시 들어올 때마다 바로 공격하지 못하게 한다.
+        int level = _manager.Levels.GetLevel(_type);
+        RemainingTime = level > 0 ? _spec.GetPeriod(level) : _spec.FirstAttackDelay;
     }
 
     private void OnEnable()

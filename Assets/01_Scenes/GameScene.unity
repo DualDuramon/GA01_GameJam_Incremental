@@ -778,6 +778,7 @@ GameObject:
   - component: {fileID: 372207383}
   - component: {fileID: 372207382}
   - component: {fileID: 372207384}
+  - component: {fileID: 372207385}
   m_Layer: 0
   m_Name: Managers
   m_TagString: Untagged
@@ -798,7 +799,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeManager
   _currencyManager: {fileID: 372207380}
-  _specData: {fileID: 11400000, guid: cc25578f2bdbd0747b3d0acfc68a010a, type: 2}
 --- !u!114 &372207380
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -864,6 +864,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TestJamGranter
   _amount: 10
+--- !u!114 &372207385
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 372207378}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98a1b1f7abe35bd44802a211957bbb5a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDataManager
+  _upgradeSpecData: {fileID: 11400000, guid: cc25578f2bdbd0747b3d0acfc68a010a, type: 2}
+  _bossBattleData: {fileID: 11400000, guid: 9f2cf48e53d52654e9ce82a93392d107, type: 2}
 --- !u!1 &400453821
 GameObject:
   m_ObjectHideFlags: 0

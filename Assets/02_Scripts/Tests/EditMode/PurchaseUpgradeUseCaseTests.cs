@@ -7,16 +7,17 @@ public class PurchaseUpgradeUseCaseTests
 {
     private UpgradeLevels _levels;
     private Wallet _wallet;
-    private FakeRepository _repository;
+    private PlayerDataFakes _fakes;
     private PurchaseUpgradeUseCase _useCase;
 
     [SetUp]
     public void SetUp()
     {
-        _levels = new UpgradeLevels();
-        _wallet = new Wallet();
-        _repository = new FakeRepository();
-        _useCase = new PurchaseUpgradeUseCase(UpgradeSpecTests.CreateSpec(), _levels, _wallet, _repository);
+        _fakes = new PlayerDataFakes();
+        PlayerData data = _fakes.CreateLoaded();
+        _levels = data.Levels;
+        _wallet = data.Wallet;
+        _useCase = new PurchaseUpgradeUseCase(data.Spec, data);
     }
 
     [TestCase(UpgradeType.MagicStage, 150d)]
@@ -32,7 +33,7 @@ public class PurchaseUpgradeUseCaseTests
             type == UpgradeType.MagicStage ? 2 : 1,
             type == UpgradeType.Damage ? 2 : 1,
             type == UpgradeType.SpellBook ? 2 : 1);
-        Assert.That(_repository.SaveCount, Is.EqualTo(1));
+        Assert.That(_fakes.Store.CommitCount, Is.EqualTo(1));
     }
 
     [TestCase(UpgradeType.MagicStage, 149.9)]
@@ -45,7 +46,7 @@ public class PurchaseUpgradeUseCaseTests
         Assert.That(_useCase.Execute(type), Is.False);
         Assert.That(_wallet.Experience.Amount, Is.EqualTo(held));
         AssertLevels(1, 1, 1);
-        Assert.That(_repository.SaveCount, Is.EqualTo(0));
+        Assert.That(_fakes.Store.CommitCount, Is.EqualTo(0));
     }
 
     [Test]
@@ -74,7 +75,7 @@ public class PurchaseUpgradeUseCaseTests
         Assert.That(_useCase.Execute(UpgradeType.MagicStage), Is.False);
         Assert.That(_wallet.Experience.Amount, Is.EqualTo(1000000d));
         AssertLevels(7, 1, 1);
-        Assert.That(_repository.SaveCount, Is.EqualTo(6));
+        Assert.That(_fakes.Store.CommitCount, Is.EqualTo(6));
     }
 
     [TestCase(UpgradeType.Archer)]
@@ -86,7 +87,7 @@ public class PurchaseUpgradeUseCaseTests
         Assert.That(_useCase.Execute(type), Is.False);
         Assert.That(_wallet.Experience.Amount, Is.EqualTo(1000000d));
         Assert.That(_levels.GetLevel(type), Is.EqualTo(0));
-        Assert.That(_repository.SaveCount, Is.EqualTo(0));
+        Assert.That(_fakes.Store.CommitCount, Is.EqualTo(0));
     }
 
     [TestCase(UpgradeType.Archer, 150d)]
@@ -102,33 +103,20 @@ public class PurchaseUpgradeUseCaseTests
         AssertLevels(1, 1, 1);
     }
 
+    [Test]
+    public void Execute_SavesExperienceAndLevelTogether()
+    {
+        _wallet.Gain(new Experience(15d));
+
+        Assert.That(_useCase.Execute(UpgradeType.Damage), Is.True);
+        Assert.That(_fakes.Currency.Experience, Is.EqualTo(5d));
+        Assert.That(_fakes.Upgrade.DamageLevel, Is.EqualTo(2));
+    }
+
     private void AssertLevels(int magicStage, int damage, int spellBook)
     {
         Assert.That(_levels.MagicStage, Is.EqualTo(magicStage));
         Assert.That(_levels.Damage, Is.EqualTo(damage));
         Assert.That(_levels.SpellBook, Is.EqualTo(spellBook));
-    }
-
-    /// <summary>
-    /// 저장 요청 횟수만 센다. 해금 테스트도 함께 쓴다.
-    /// </summary>
-    public sealed class FakeRepository : IUpgradeRepository
-    {
-        public int SaveCount { get; private set; }
-
-        public UpgradeSpec LoadSpec()
-        {
-            return UpgradeSpecTests.CreateSpec();
-        }
-
-        public UpgradeLevels LoadLevels()
-        {
-            return new UpgradeLevels();
-        }
-
-        public void SaveLevels(UpgradeLevels levels)
-        {
-            SaveCount++;
-        }
     }
 }

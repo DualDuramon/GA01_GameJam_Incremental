@@ -15,6 +15,21 @@ public class UpgradeLevels
         { UpgradeType.SpellBook, StartLevel },
     };
 
+    public UpgradeLevels()
+    {
+    }
+
+    /// <summary>
+    /// 저장된 레벨로 시작한다. 들어 있지 않은 종류는 시작 레벨이 된다.
+    /// </summary>
+    public UpgradeLevels(IReadOnlyDictionary<UpgradeType, int> savedLevels)
+    {
+        foreach (KeyValuePair<UpgradeType, int> saved in savedLevels)
+        {
+            _levels[saved.Key] = saved.Value;
+        }
+    }
+
     public int MagicStage => GetLevel(UpgradeType.MagicStage);
     public int Damage => GetLevel(UpgradeType.Damage);
     public int SpellBook => GetLevel(UpgradeType.SpellBook);

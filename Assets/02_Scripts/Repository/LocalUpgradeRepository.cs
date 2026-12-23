@@ -1,12 +1,19 @@
+using System;
+using System.Collections.Generic;
+
 /// <summary>
-/// 서버가 생기기 전까지 쓰는 로컬 구현. 기획 데이터는 에셋에서 읽고, 레벨은 항상 처음 상태로 돌려준다.
+/// 서버가 생기기 전까지 쓰는 로컬 구현. 기획 데이터는 에셋에서 읽고, 레벨은 이 기기에 저장한다.
 /// </summary>
 public class LocalUpgradeRepository : IUpgradeRepository
 {
+    private static readonly UpgradeType[] Types = (UpgradeType[])Enum.GetValues(typeof(UpgradeType));
+
+    private readonly PlayerPrefsStore _store;
     private readonly UpgradeSpecData _specData;
 
-    public LocalUpgradeRepository(UpgradeSpecData specData)
+    public LocalUpgradeRepository(PlayerPrefsStore store, UpgradeSpecData specData)
     {
+        _store = store;
         _specData = specData;
     }
 
@@ -15,14 +22,45 @@ public class LocalUpgradeRepository : IUpgradeRepository
         return _specData.Spec;
     }
 
-    public UpgradeLevels LoadLevels()
+    public bool TryLoadLevels(out UpgradeLevels levels)
     {
-        return new UpgradeLevels();
+        levels = null;
+
+        if (!_store.TryRead(PlayerPrefsStore.UpgradeKey, out UpgradeSaveData data) || data.Levels == null)
+            return false;
+
+        var startLevels = new UpgradeLevels();
+        var savedLevels = new Dictionary<UpgradeType, int>();
+
+        // 아는 종류만 찾는다. 모르는 이름은 무시하고, 없는 종류는 시작 레벨로 남는다.
+        foreach (UpgradeType type in Types)
+        {
+            if (!data.Levels.TryGetValue(type.ToString(), out int level))
+                continue;
+
+            // 레벨은 내려가지 않으므로 시작 레벨이 가장 작은 값이다.
+            bool isTooLow = level < startLevels.GetLevel(type);
+            bool isTooHigh = type == UpgradeType.MagicStage && level > LoadSpec().MagicStages.Length;
+
+            if (isTooLow || isTooHigh)
+                return false;
+
+            savedLevels.Add(type, level);
+        }
+
+        levels = new UpgradeLevels(savedLevels);
+        return true;
     }
 
-    public void SaveLevels(UpgradeLevels levels)
+    public bool SaveLevels(UpgradeLevels levels)
     {
-        // 게임을 다시 시작하면 처음 상태로 돌아가는 것이 지금 규칙이라 저장하지 않는다.
-        // 저장은 서버 구현이 맡는다.
+        var data = new UpgradeSaveData();
+
+        foreach (UpgradeType type in Types)
+        {
+            data.Levels.Add(type.ToString(), levels.GetLevel(type));
+        }
+
+        return _store.Write(PlayerPrefsStore.UpgradeKey, data);
     }
 }
