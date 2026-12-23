@@ -4,20 +4,12 @@
 public class PurchaseUpgradeUseCase
 {
     private readonly UpgradeSpec _spec;
-    private readonly UpgradeLevels _levels;
-    private readonly Wallet _wallet;
-    private readonly IUpgradeRepository _repository;
+    private readonly PlayerData _playerData;
 
-    public PurchaseUpgradeUseCase(
-        UpgradeSpec spec,
-        UpgradeLevels levels,
-        Wallet wallet,
-        IUpgradeRepository repository)
+    public PurchaseUpgradeUseCase(UpgradeSpec spec, PlayerData playerData)
     {
         _spec = spec;
-        _levels = levels;
-        _wallet = wallet;
-        _repository = repository;
+        _playerData = playerData;
     }
 
     /// <summary>
@@ -25,14 +17,14 @@ public class PurchaseUpgradeUseCase
     /// </summary>
     public bool Execute(UpgradeType type)
     {
-        if (!_spec.TryGetNextCost(type, _levels.GetLevel(type), out Experience cost))
+        if (!_spec.TryGetNextCost(type, _playerData.Levels.GetLevel(type), out Experience cost))
             return false;
 
-        if (!_wallet.TrySpend(cost))
+        if (!_playerData.Wallet.TrySpend(cost))
             return false;
 
-        _levels.Increase(type);
-        _repository.SaveLevels(_levels);
+        _playerData.Levels.Increase(type);
+        _playerData.Save();
         return true;
     }
 }

@@ -9,16 +9,17 @@ public class UnlockCompanionUseCaseTests
     private UpgradeLevels _levels;
     private Wallet _wallet;
     private List<double> _notifiedJam;
-    private PurchaseUpgradeUseCaseTests.FakeRepository _repository;
+    private PlayerDataFakes _fakes;
     private UnlockCompanionUseCase _useCase;
 
     [SetUp]
     public void SetUp()
     {
-        _levels = new UpgradeLevels();
-        _wallet = new Wallet();
-        _repository = new PurchaseUpgradeUseCaseTests.FakeRepository();
-        _useCase = new UnlockCompanionUseCase(UpgradeSpecTests.CreateSpec(), _levels, _wallet, _repository);
+        _fakes = new PlayerDataFakes();
+        PlayerData data = _fakes.CreateLoaded();
+        _levels = data.Levels;
+        _wallet = data.Wallet;
+        _useCase = new UnlockCompanionUseCase(data.Spec, data);
         _notifiedJam = new List<double>();
     }
 
@@ -40,7 +41,7 @@ public class UnlockCompanionUseCaseTests
         Assert.That(_levels.GetLevel(other), Is.EqualTo(0));
         Assert.That(_wallet.Jam, Is.EqualTo(0d));
         Assert.That(_notifiedJam, Is.EqualTo(new[] { 0d }));
-        Assert.That(_repository.SaveCount, Is.EqualTo(1));
+        Assert.That(_fakes.Store.CommitCount, Is.EqualTo(1));
     }
 
     [TestCase(UpgradeType.Archer, 0d)]
@@ -87,6 +88,6 @@ public class UnlockCompanionUseCaseTests
         Assert.That(_levels.GetLevel(type), Is.EqualTo(level));
         Assert.That(_wallet.Jam, Is.EqualTo(jam));
         Assert.That(_notifiedJam, Is.Empty);
-        Assert.That(_repository.SaveCount, Is.EqualTo(saveCount));
+        Assert.That(_fakes.Store.CommitCount, Is.EqualTo(saveCount));
     }
 }

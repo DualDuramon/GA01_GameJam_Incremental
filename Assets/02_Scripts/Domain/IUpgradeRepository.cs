@@ -4,6 +4,14 @@
 public interface IUpgradeRepository
 {
     UpgradeSpec LoadSpec();
-    UpgradeLevels LoadLevels();
-    void SaveLevels(UpgradeLevels levels);
+
+    /// <summary>
+    /// 저장된 값이 없거나 잘못되었으면 false를 돌려준다.
+    /// </summary>
+    bool TryLoadLevels(out UpgradeLevels levels);
+
+    /// <summary>
+    /// 쓰지 못했으면 false를 돌려준다.
+    /// </summary>
+    bool SaveLevels(UpgradeLevels levels);
 }

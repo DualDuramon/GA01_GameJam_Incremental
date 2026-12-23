@@ -69,6 +69,40 @@ public class WalletTests
     }
 
     [Test]
+    public void ReceiveOrb_WithoutPending_OnlyGains()
+    {
+        _wallet.ReceiveOrb(new Experience(2.5));
+
+        Assert.That(_wallet.Experience.Amount, Is.EqualTo(2.5));
+        Assert.That(_wallet.PendingExperience.Amount, Is.EqualTo(0d));
+        Assert.That(_notified, Is.EqualTo(new[] { 2.5 }));
+    }
+
+    [TestCase(0.1, 37)]
+    [TestCase(123456.7, 60)]
+    public void ReceiveOrb_AllOrbs_LeavesNoPendingResidue(double orbValue, int count)
+    {
+        _wallet.SetPendingExperience(new Experience(orbValue).Multiply(count));
+        Assert.That(_wallet.Experience.Amount, Is.EqualTo(0d));
+
+        for (int i = 0; i < count; i++)
+        {
+            _wallet.ReceiveOrb(new Experience(orbValue));
+        }
+
+        Assert.That(_wallet.PendingExperience.Amount, Is.EqualTo(0d));
+    }
+
+    [Test]
+    public void PendingExperience_CannotBeSpent()
+    {
+        _wallet.SetPendingExperience(new Experience(100d));
+
+        Assert.That(_wallet.TrySpend(new Experience(1d)), Is.False);
+        Assert.That(_notified, Is.Empty);
+    }
+
+    [Test]
     public void GainJam_Negative_Throws()
     {
         Assert.That(() => _wallet.GainJam(-1d), Throws.TypeOf<ArgumentOutOfRangeException>());

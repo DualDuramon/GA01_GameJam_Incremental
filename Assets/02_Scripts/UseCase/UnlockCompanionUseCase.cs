@@ -6,20 +6,12 @@ public class UnlockCompanionUseCase
     private const int LockedLevel = 0;
 
     private readonly UpgradeSpec _spec;
-    private readonly UpgradeLevels _levels;
-    private readonly Wallet _wallet;
-    private readonly IUpgradeRepository _repository;
+    private readonly PlayerData _playerData;
 
-    public UnlockCompanionUseCase(
-        UpgradeSpec spec,
-        UpgradeLevels levels,
-        Wallet wallet,
-        IUpgradeRepository repository)
+    public UnlockCompanionUseCase(UpgradeSpec spec, PlayerData playerData)
     {
         _spec = spec;
-        _levels = levels;
-        _wallet = wallet;
-        _repository = repository;
+        _playerData = playerData;
     }
 
     /// <summary>
@@ -27,14 +19,14 @@ public class UnlockCompanionUseCase
     /// </summary>
     public bool Execute(UpgradeType type)
     {
-        if (!_spec.TryGetCompanion(type, out CompanionSpec companion) || _levels.GetLevel(type) != LockedLevel)
+        if (!_spec.TryGetCompanion(type, out CompanionSpec companion) || _playerData.Levels.GetLevel(type) != LockedLevel)
             return false;
 
-        if (!_wallet.TrySpendJam(companion.UnlockJam))
+        if (!_playerData.Wallet.TrySpendJam(companion.UnlockJam))
             return false;
 
-        _levels.Increase(type);
-        _repository.SaveLevels(_levels);
+        _playerData.Levels.Increase(type);
+        _playerData.Save();
         return true;
     }
 }

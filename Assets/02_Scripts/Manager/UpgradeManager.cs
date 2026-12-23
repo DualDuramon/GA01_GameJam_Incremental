@@ -2,14 +2,13 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// 강화의 진입점. 기획 데이터와 레벨을 불러와 보관하고, 구매와 해금 요청을 받아 결과를 알린다.
-/// 씬이 바뀌어도 유지되며, 플레이어와 UI는 모른다.
+/// 강화의 진입점. 구매와 해금 요청을 받아 결과를 알린다.
+/// 게임 씬과 함께 만들어지고 사라지며, 플레이어와 UI는 모른다.
 /// </summary>
 [DefaultExecutionOrder(-100)]
 public class UpgradeManager : MonoBehaviour
 {
     [SerializeField] private CurrencyManager _currencyManager;
-    [SerializeField] private UpgradeSpecData _specData;
 
     private PurchaseUpgradeUseCase _purchaseUseCase;
     private UnlockCompanionUseCase _unlockUseCase;
@@ -21,26 +20,16 @@ public class UpgradeManager : MonoBehaviour
 
     public static UpgradeManager Instance { get; private set; }
 
-    public UpgradeSpec Spec { get; private set; }
-    public UpgradeLevels Levels { get; private set; }
+    public UpgradeSpec Spec => PlayerDataManager.Instance.Data.Spec;
+    public UpgradeLevels Levels => PlayerDataManager.Instance.Data.Levels;
 
     private void Awake()
     {
-        if (Instance != null)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
         Instance = this;
-        DontDestroyOnLoad(gameObject);
 
-        // 레벨은 기획 데이터가 있어야 뜻이 있으므로 이 순서로 불러온다.
-        IUpgradeRepository repository = new LocalUpgradeRepository(_specData);
-        Spec = repository.LoadSpec();
-        Levels = repository.LoadLevels();
-        _purchaseUseCase = new PurchaseUpgradeUseCase(Spec, Levels, _currencyManager.Wallet, repository);
-        _unlockUseCase = new UnlockCompanionUseCase(Spec, Levels, _currencyManager.Wallet, repository);
+        PlayerData playerData = PlayerDataManager.Instance.Data;
+        _purchaseUseCase = new PurchaseUpgradeUseCase(Spec, playerData);
+        _unlockUseCase = new UnlockCompanionUseCase(Spec, playerData);
         ApplyGainMultiplier();
     }
 

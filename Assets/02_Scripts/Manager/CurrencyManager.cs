@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// 지갑을 보관하고, 획득 배율을 곱해 지급한다. 씬이 바뀌어도 유지된다.
+/// 획득 배율을 곱해 지갑에 지급한다. 게임 씬과 함께 만들어지고 사라진다.
 /// 배율이 왜 바뀌는지는 모르며, 소비와 Jam에는 곱하지 않는다.
 /// </summary>
 [DefaultExecutionOrder(-100)]
@@ -11,19 +11,12 @@ public class CurrencyManager : MonoBehaviour
 
     public static CurrencyManager Instance { get; private set; }
 
-    // 필드에서 바로 만들어 두 매니저의 Awake 순서에 영향을 받지 않는다.
-    public Wallet Wallet { get; } = new();
+    // 매니저끼리는 Awake 순서를 믿을 수 없으므로 복사해 두지 않는다.
+    public Wallet Wallet => PlayerDataManager.Instance.Data.Wallet;
 
     private void Awake()
     {
-        if (Instance != null)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
         Instance = this;
-        DontDestroyOnLoad(gameObject);
     }
 
     public void SetGainMultiplier(double multiplier)
@@ -34,6 +27,14 @@ public class CurrencyManager : MonoBehaviour
     public void GainExperience(Experience baseAmount)
     {
         Wallet.Gain(GetGainAmount(baseAmount));
+    }
+
+    /// <summary>
+    /// 도착하거나 중단된 구슬의 값을 지급한다. 보스 경험치를 미리 저장해 두었으면 그만큼 받을 경험치에서 뺀다.
+    /// </summary>
+    public void ReceiveOrb(Experience baseAmount)
+    {
+        Wallet.ReceiveOrb(GetGainAmount(baseAmount));
     }
 
     /// <summary>
