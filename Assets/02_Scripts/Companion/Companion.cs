@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 /// <summary>
@@ -16,6 +17,11 @@ public class Companion : MonoBehaviour
     private float _period;
     private bool _isUnlocked;
     private bool _isLocked;
+
+    /// <summary>
+    /// 공격을 시작했다. 전투 쪽이 UI를 모르게 하려고 알리기만 한다.
+    /// </summary>
+    public event Action AttackStarted;
 
     /// <summary>
     /// 다음 공격까지 남은 시간(초). 노릴 적을 기다리는 중이면 0이다.
@@ -63,6 +69,7 @@ public class Companion : MonoBehaviour
             return;
 
         RemainingTime = _period;
+        AttackStarted?.Invoke();
     }
 
     /// <summary>

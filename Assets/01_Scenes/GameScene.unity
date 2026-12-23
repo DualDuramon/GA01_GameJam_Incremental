@@ -4019,6 +4019,10 @@ PrefabInstance:
       propertyPath: _fieldManager
       value: 
       objectReference: {fileID: 734866016}
+    - target: {fileID: 4249227711052527268, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
+      propertyPath: _warrior
+      value: 
+      objectReference: {fileID: 1656527492}
     - target: {fileID: 4480347757978947318, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: m_Name
       value: UI_HUD
