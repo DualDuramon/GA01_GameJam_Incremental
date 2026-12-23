@@ -11,14 +11,25 @@ public class BossMonsterAI : MonoBehaviour
     {
         Stopped,
         Waiting,
+        Casting,
         Vanished,
     }
+
+    private const float CastFadeDuration = 0.05f;
+
+    private static readonly int CastState = Animator.StringToHash("Ranged_Magic_Shoot");
 
     [SerializeField] private BossMonster _boss;
 
     [Tooltip("구체가 나오는 곳. 지팡이 끝이다.")]
     [SerializeField] private Transform _muzzle;
     [SerializeField] private BossProjectile _projectilePrefab;
+
+    [Header("시전 동작")]
+    [SerializeField] private Animator _animator;
+
+    [Tooltip("시전 동작을 시작한 뒤 구체가 나올 때까지의 시간(초). 지팡이를 높이 든 순간에 맞춘다. 더 늦추면 지팡이가 낮아져 구체가 절벽을 뚫는다.")]
+    [SerializeField, Min(0f)] private float _castDelay = 0.2f;
 
     [Header("순간이동 이펙트")]
     [SerializeField] private GameObject _teleportEffectPrefab;
@@ -42,13 +53,17 @@ public class BossMonsterAI : MonoBehaviour
         if (_state == State.Stopped || Time.time < _stateEndTime)
             return;
 
-        if (_state == State.Waiting)
+        switch (_state)
         {
-            ChooseAction();
-        }
-        else
-        {
-            Appear();
+            case State.Waiting:
+                ChooseAction();
+                break;
+            case State.Casting:
+                LaunchProjectile();
+                break;
+            case State.Vanished:
+                Appear();
+                break;
         }
     }
 
@@ -71,7 +86,7 @@ public class BossMonsterAI : MonoBehaviour
     }
 
     /// <summary>
-    /// 날아가던 구체를 없애고 멈춘다. 사라져 있던 중이면 나타난 뒤 멈춘다.
+    /// 날아가던 구체를 없애고 멈춘다. 시전 중이면 구체를 쏘지 않고, 사라져 있던 중이면 나타난 뒤 멈춘다.
     /// </summary>
     public void Stop()
     {
@@ -109,14 +124,22 @@ public class BossMonsterAI : MonoBehaviour
         }
         else
         {
-            Attack();
+            StartCasting();
         }
     }
 
-    private void Attack()
+    private void StartCasting()
+    {
+        _consecutiveTeleports = 0;
+        _animator.CrossFadeInFixedTime(CastState, CastFadeDuration, 0, 0f);
+
+        _state = State.Casting;
+        _stateEndTime = Time.time + _castDelay;
+    }
+
+    private void LaunchProjectile()
     {
         BossData data = _boss.Data;
-        _consecutiveTeleports = 0;
 
         BossProjectile projectile = Instantiate(_projectilePrefab, _muzzle.position, Quaternion.identity);
         projectile.Launch(_player, data.AttackDamage, data.ProjectileDuration);
@@ -124,8 +147,9 @@ public class BossMonsterAI : MonoBehaviour
         _projectiles.RemoveAll(flying => flying == null);
         _projectiles.Add(projectile);
 
-        // 구체가 닿을 때까지 기다리지 않는다.
+        // 구체가 닿을 때까지 기다리지 않는다. 시전 시간만큼 공격 주기가 늘지 않도록 대기에서 뺀다.
         StartWaiting();
+        _stateEndTime -= _castDelay;
     }
 
     private void Vanish()
