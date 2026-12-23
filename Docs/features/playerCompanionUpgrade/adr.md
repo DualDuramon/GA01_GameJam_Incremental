@@ -163,7 +163,7 @@
 
 **결정**
 
-- `Domain`에 `CompanionSpec`을 두고, `UpgradeSpec`이 `CompanionSpec[] Companions`로 갖는다. 값은 기존 `UpgradeSpecData` 에셋에서 조절한다.
+- `Domain`에 `CompanionSpec`을 두고, `UpgradeSpec`이 `CompanionSpec[] Companions`로 갖는다. 실제 게임의 값은 서버 DB에서 조절하고, `UpgradeSpecData` 에셋은 에디터에서 게임 씬을 바로 실행할 때만 쓴다(2026-12-24 변경). 이전에는 에셋에서 조절했다.
 
 | 묶음 | 필드 | 궁수 | 전사 |
 | --- | --- | --- | --- |
@@ -600,7 +600,7 @@ BossBattleManager ──→ FieldManager ──→ MonsterSpawner ←───�
 
 ## 나중 확장이 막히지 않는지 확인
 
-- **동료 추가:** `UpgradeType`에 종류를, `UpgradeSpecData`에 수치를 더하고, 씬에 `Companion`과 공격 부품을, 하단 바에 카드를 둔다. 하단 바의 자리는 따로 넓혀야 한다.
+- **동료 추가:** `UpgradeType`에 종류를, 서버 DB와 `UpgradeSpecData`에 수치를 더한다. 서버와 `ServerUpgradeSpec`은 궁수와 전사만 받고, 레벨을 저장하는 `ServerUpgrades`도 강화 종류가 정해져 있으므로 함께 고친다(2026-12-24 변경). 씬에 `Companion`과 공격 부품을, 하단 바에 카드를 둔다. 하단 바의 자리는 따로 넓혀야 한다.
 - **저장:** 레벨 0이 잠김이므로 `IUpgradeRepository`가 저장하는 값만으로 해금까지 되살아난다. 남은 대기 시간은 저장하지 않는다.
 - **Jam 광석:** 광석을 명단에 넣으면 동료도 노리고 맞힌다. 원하지 않으면 광석 기능에서 구분한다.
 - **의식:** 추가로 소환된 해골도 군집에 놓이면 지금의 표적 고르기를 그대로 쓴다.

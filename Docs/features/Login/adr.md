@@ -93,7 +93,7 @@
 - 가입, 로그인, 데이터 읽기를 UniTask로 한다. 웹에서는 스레드를 쓸 수 없다(CLAUDE.md).
 - `Domain`, `UseCase`, `Domain.Tests` 어셈블리가 UniTask를 참조한다. 앞의 둘은 엔진 참조를 꺼 둔 상태를 유지한다.
 - 비동기 메서드는 `CancellationToken`을 받는다. 씬이 내려가면 취소한다. **씬이 내려가서 생긴 취소만** 그대로 던진다. 시간 초과로 생긴 취소는 실패로 바꾼다(ADR-11, 16).
-- 기획 데이터(`LoadSpec`)는 에셋에서 읽으므로 동기로 둔다.
+- 강화 기획 데이터는 `FetchAsync`가 서버에서 미리 받아 둔다. `LoadSpec`은 받아 둔 값을 돌려주기만 하므로 동기로 둔다(2026-12-24 변경). 이전에는 에셋에서 읽었다.
 - 읽은 결과를 다음처럼 구분한다. 둘을 섞으면 다음 저장이 기존 진행을 덮어쓴다.
 
 | 결과 | 알리는 방법 | 처리 |
@@ -270,7 +270,7 @@
 
 **결정**
 
-- `LoginSession`이 비어 있으면, 에디터에서는 `PlayerDataManager`가 고정 ID `EditorTest`의 데이터를 로컬 저장소에서 읽는다. 빌드에서는 오류를 남긴다. 서버가 꺼져 있어도 실행된다.
+- `LoginSession`이 비어 있으면, 에디터에서는 `PlayerDataManager`가 고정 ID `EditorTest`의 데이터를 로컬 저장소에서 읽는다. 강화 기획 데이터는 `UpgradeSpecData` 에셋에서 읽는다. 에셋은 이때만 쓴다(2026-12-24 변경). 빌드에서는 오류를 남긴다. 서버가 꺼져 있어도 실행된다.
 - 로컬 읽기는 기다림 없이 끝나므로 `Awake`에서 결과를 바로 꺼낸다.
 - 시각은 시작할 때의 PC 시각을 기준으로 `GameClock`을 만들어 쓴다(ADR-14).
 - 테스트 데이터도 서버와 똑같이 `SaveScheduler`를 거쳐 저장한다(ADR-12). 그래서 획득의 저장 간격이 1초에서 5초로 바뀐다. 저장하는 길이 하나라 에디터에서도 실제와 같은 시점을 시험할 수 있다.
@@ -304,7 +304,7 @@
 
 | 메서드 | 서버 | 로컬(`PlayerPrefsStore`) |
 | --- | --- | --- |
-| `FetchAsync` (새로 추가) | `GET /player-data`를 한 번 보내고 결과를 들고 있는다 | 할 일이 없어 바로 끝난다 |
+| `FetchAsync` (새로 추가) | `GET /upgrade-spec`, `GET /player-data`를 차례로 한 번씩 보내고 결과를 들고 있는다(2026-12-24 변경) | 할 일이 없어 바로 끝난다 |
 | `CommitAsync` (`Commit`을 바꿈) | 모은 값을 `PUT /player-data` 하나로 보낸다 | `PlayerPrefs.Save`를 부르고 바로 끝난다 |
 | `BackUpOriginals` | 부를 일이 없다. 불리면 예외를 던진다 | 그대로 |
 
@@ -314,6 +314,7 @@
 - **주의:** `ICurrencyRepository.LoadAsync`와 `IProgressRepository.LoadAsync`는 이름과 인자가 같고 돌려주는 타입만 다르다. 한 클래스에서 구현하려면 명시적 인터페이스 구현을 써야 한다.
 - 서버와 주고받는 형식은 `ServerPlayerData` 하나에 `currency`, `upgrades`, `progress`를 두고, 각각이 자기 값의 변환과 범위 검사를 맡는다. 로컬 형식(`…SaveData`)은 이름과 모양이 달라 함께 쓰지 않는다.
 - 하나라도 빠졌거나 범위를 벗어나면 예외를 던진다. 강화 다섯 종류는 모두 있어야 한다.
+- 강화 기획 데이터의 형식은 `ServerUpgradeSpec`에 두고, 검사한 뒤 `UpgradeSpec`으로 바꾼다. 로그인할 때 한 번만 받는다. 받지 못했거나 값이 이상하면 에셋의 값으로 대신하지 않고 예외를 던져 로그인에 실패하게 한다. 서버와 다른 수치로 플레이한 결과가 저장되기 때문이다(2026-12-24 변경).
 - `recovery_end_at`의 `null`은 `DateTime.MinValue`와 서로 바꾼다. 경험치는 아직 도착하지 않은 보스 경험치를 더해 보낸다.
 - 웹 빌드에서 잘못 지워지지 않도록 서버와 주고받는 **모든** 형식 클래스에 `[Preserve]`를 붙인다. 오류 형식이 지워지면 `code`를 읽지 못해, 틀린 비밀번호가 처리 실패로 나오고 토큰도 갱신되지 않는다. 에디터에서는 드러나지 않는다.
 - JSON 설정에 `DateTimeZoneHandling.Utc`를 지정한다. 시각이 PC의 시간대로 바뀌면 회복이 몇 시간씩 어긋난다. `PlayerPrefsStore`도 이렇게 한다.
@@ -617,8 +618,9 @@
 | Repository | **`ServerClient`** | HTTP 요청, 토큰 보관과 갱신, 오류 읽기 | UnityWebRequest, Newtonsoft.Json, `ServerMessages` |
 | Repository | **`ServerException`** | 서버의 오류 `code`를 담는다 | 없음 |
 | Repository | **`ServerAccountRepository`** | 가입과 로그인을 요청하고 결과로 바꾼다 | `ServerClient`, `AccountResult` |
-| Repository | **`ServerPlayerDataRepository`** | 저장소 인터페이스 셋과 `ISaveStore`를 구현한다 | `ServerClient`, `ServerPlayerData`, `GameClock`, `UpgradeSpecData` |
+| Repository | **`ServerPlayerDataRepository`** | 저장소 인터페이스 셋과 `ISaveStore`를 구현한다 | `ServerClient`, `ServerPlayerData`, `ServerUpgradeSpec`, `GameClock` |
 | Repository | **`ServerPlayerData`** | 서버와 주고받는 형식, 변환과 범위 검사 | `Wallet`, `UpgradeLevels`, `PlayerProgress` |
+| Repository | **`ServerUpgradeSpec`** | 서버에서 받는 강화 기획 데이터의 형식, 변환과 값 검사 | `UpgradeSpec`, `CompanionSpec` |
 | Repository | **`ServerMessages`** | 가입·로그인 요청, 토큰 응답, 저장 시각 응답, 오류 본문의 형식 | 없음 |
 | Repository | `PlayerPrefsStore` | 새 `ISaveStore`에 맞추고 `HasKey`, `Delete`를 지운다 | 기존과 같음 |
 | Repository | `LocalAccountRepository`, `AccountSaveData` | **지운다** | |
