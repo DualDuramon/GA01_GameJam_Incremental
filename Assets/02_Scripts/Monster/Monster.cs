@@ -5,7 +5,7 @@ using UnityEngine;
 /// 죽으면 스스로 비활성화되어 즉시 사라진다. 다시 활성화되면 HP가 가득 찬다.
 /// 피격과 사망을 바깥에 알리는 일은 명단(MonsterRegistry)이 맡는다.
 /// </summary>
-public class Monster : MonoBehaviour
+public class Monster : MonoBehaviour, IDamageable, IExperienceDropper
 {
     [SerializeField] private MonsterData _data;
     [SerializeField] private UI_MonsterHealthBar _healthBar;
@@ -13,11 +13,20 @@ public class Monster : MonoBehaviour
     [Tooltip("범위 판정에 쓰는 몸통 반경. 칼이나 투구처럼 튀어나온 부분은 제외한다.")]
     [SerializeField, Min(0f)] private float _bodyRadius = 0.3f;
 
+    [Tooltip("데미지 숫자를 띄울 높이. 발밑에서 잰다.")]
+    [SerializeField] private float _damageTextHeight = 2.6f;
+
     public MonsterData Data => _data;
     public double CurrentHp { get; private set; }
     public double MaxHp => _data.MaxHp;
     public float BodyRadius => _bodyRadius;
     public bool IsDead => CurrentHp <= 0d;
+    public Vector3 Position => transform.position;
+    public Vector3 DamageTextPosition => transform.position + Vector3.up * _damageTextHeight;
+
+    public int SmallOrbCount => _data.SmallOrbCount;
+    public int MediumOrbCount => _data.MediumOrbCount;
+    public int LargeOrbCount => _data.LargeOrbCount;
 
     private void OnEnable()
     {

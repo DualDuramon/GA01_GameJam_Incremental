@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// 지갑을 보관하고, 획득 배율을 곱해 지급한다. 씬이 바뀌어도 유지된다.
-/// 배율이 왜 바뀌는지는 모르며, 소비에는 곱하지 않는다.
+/// 배율이 왜 바뀌는지는 모르며, 소비와 Jam에는 곱하지 않는다.
 /// </summary>
 [DefaultExecutionOrder(-100)]
 public class CurrencyManager : MonoBehaviour
@@ -33,6 +33,19 @@ public class CurrencyManager : MonoBehaviour
 
     public void GainExperience(Experience baseAmount)
     {
-        Wallet.Gain(baseAmount.Multiply(_gainMultiplier));
+        Wallet.Gain(GetGainAmount(baseAmount));
+    }
+
+    /// <summary>
+    /// 배율을 곱한 실제 획득량. 지급하지 않고 계산만 한다.
+    /// </summary>
+    public Experience GetGainAmount(Experience baseAmount)
+    {
+        return baseAmount.Multiply(_gainMultiplier);
+    }
+
+    public void GainJam(double amount)
+    {
+        Wallet.GainJam(amount);
     }
 }

@@ -11,7 +11,6 @@ public class UI_DamageTextSpawner : MonoBehaviour
     [SerializeField] private MonsterRegistry _monsterRegistry;
     [SerializeField] private UI_DamageText _prefab;
     [SerializeField] private Transform _cameraTransform;
-    [SerializeField] private float _heightOffset = 2.6f;
     [SerializeField, Min(1)] private int _defaultCapacity = 32;
     [SerializeField, Min(1)] private int _maxSize = 200;
 
@@ -41,9 +40,8 @@ public class UI_DamageTextSpawner : MonoBehaviour
         _monsterRegistry.MonsterDamaged -= HandleMonsterDamaged;
     }
 
-    private void HandleMonsterDamaged(Monster monster, double damage)
+    private void HandleMonsterDamaged(IDamageable monster, double damage)
     {
-        Vector3 position = monster.transform.position + Vector3.up * _heightOffset;
-        _pool.Get().Play(damage, position, _cameraTransform.rotation, _release);
+        _pool.Get().Play(damage, monster.DamageTextPosition, _cameraTransform.rotation, _release);
     }
 }
