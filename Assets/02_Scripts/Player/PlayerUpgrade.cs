@@ -17,13 +17,18 @@ public class PlayerUpgrade : MonoBehaviour
     {
         // 꺼질 때 매니저가 이미 파괴되었을 수 있으므로 구독한 대상을 보관한다.
         _manager = UpgradeManager.Instance;
-        _manager.Changed += Refresh;
+        _manager.Changed += HandleChanged;
         Refresh();
     }
 
     private void OnDisable()
     {
-        _manager.Changed -= Refresh;
+        _manager.Changed -= HandleChanged;
+    }
+
+    private void HandleChanged(UpgradeType type)
+    {
+        Refresh();
     }
 
     private void Refresh()

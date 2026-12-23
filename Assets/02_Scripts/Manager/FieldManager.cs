@@ -18,6 +18,7 @@ public class FieldManager : MonoBehaviour
 
     [Header("플레이어")]
     [SerializeField] private PlayerNormalAttack _playerAttack;
+    [SerializeField] private CompanionManager _companionManager;
     [SerializeField] private ExperienceOrbSpawner _orbSpawner;
 
     private Field _currentField;
@@ -77,6 +78,7 @@ public class FieldManager : MonoBehaviour
         Field[] candidates = Array.FindAll(_fields, field => field != _currentField);
         _currentField = candidates[Random.Range(0, candidates.Length)];
         _currentField.Root.SetActive(true);
+        _companionManager.CompleteSummons();
 
         if (withMonsters)
         {
@@ -90,10 +92,12 @@ public class FieldManager : MonoBehaviour
     {
         StopHunting();
         _playerAttack.SetLocked(true);
+        _companionManager.SetLocked(true);
 
         await _transition.PlayAsync(EnterNextField, cancellationToken);
 
         _playerAttack.SetLocked(false);
+        _companionManager.SetLocked(false);
         StartHunting();
     }
 

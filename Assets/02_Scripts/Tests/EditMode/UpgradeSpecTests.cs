@@ -26,6 +26,43 @@ public class UpgradeSpecTests
             },
             Damage = new RepeatUpgradeSpec { FirstCost = 10d, CostGrowth = 1.18, EffectGrowth = 1.22 },
             SpellBook = new RepeatUpgradeSpec { FirstCost = 120d, CostGrowth = 1.9, EffectGrowth = 1.25 },
+            Companions = new[]
+            {
+                new CompanionSpec
+                {
+                    Type = UpgradeType.Archer,
+                    UnlockJam = 5d,
+                    FirstAttackDelay = 1f,
+                    FirstCost = 150d,
+                    CostGrowth = 1.25,
+                    BaseDamage = 8d,
+                    DamageGrowth = 1.22,
+                    BaseRange = 3f,
+                    RangeStep = 0.1f,
+                    MaxRange = 6f,
+                    BasePeriod = 3f,
+                    PeriodGrowth = 0.97,
+                    MinPeriod = 1f,
+                    AttackDuration = 1.5f,
+                },
+                new CompanionSpec
+                {
+                    Type = UpgradeType.Warrior,
+                    UnlockJam = 10d,
+                    FirstAttackDelay = 3f,
+                    FirstCost = 400d,
+                    CostGrowth = 1.25,
+                    BaseDamage = 60d,
+                    DamageGrowth = 1.22,
+                    BaseRange = 8f,
+                    RangeStep = 0.3f,
+                    MaxRange = 16f,
+                    BasePeriod = 60f,
+                    PeriodGrowth = 1d,
+                    MinPeriod = 60f,
+                    AttackDuration = 1.5f,
+                },
+            },
         };
     }
 

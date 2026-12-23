@@ -77,6 +77,31 @@ public class PurchaseUpgradeUseCaseTests
         Assert.That(_repository.SaveCount, Is.EqualTo(6));
     }
 
+    [TestCase(UpgradeType.Archer)]
+    [TestCase(UpgradeType.Warrior)]
+    public void Execute_LockedCompanion_IsRejected(UpgradeType type)
+    {
+        _wallet.Gain(new Experience(1000000d));
+
+        Assert.That(_useCase.Execute(type), Is.False);
+        Assert.That(_wallet.Experience.Amount, Is.EqualTo(1000000d));
+        Assert.That(_levels.GetLevel(type), Is.EqualTo(0));
+        Assert.That(_repository.SaveCount, Is.EqualTo(0));
+    }
+
+    [TestCase(UpgradeType.Archer, 150d)]
+    [TestCase(UpgradeType.Warrior, 400d)]
+    public void Execute_UnlockedCompanion_SpendsExperience(UpgradeType type, double cost)
+    {
+        _levels.Increase(type);
+        _wallet.Gain(new Experience(cost));
+
+        Assert.That(_useCase.Execute(type), Is.True);
+        Assert.That(_wallet.Experience.Amount, Is.EqualTo(0d));
+        Assert.That(_levels.GetLevel(type), Is.EqualTo(2));
+        AssertLevels(1, 1, 1);
+    }
+
     private void AssertLevels(int magicStage, int damage, int spellBook)
     {
         Assert.That(_levels.MagicStage, Is.EqualTo(magicStage));
@@ -84,7 +109,10 @@ public class PurchaseUpgradeUseCaseTests
         Assert.That(_levels.SpellBook, Is.EqualTo(spellBook));
     }
 
-    private sealed class FakeRepository : IUpgradeRepository
+    /// <summary>
+    /// 저장 요청 횟수만 센다. 해금 테스트도 함께 쓴다.
+    /// </summary>
+    public sealed class FakeRepository : IUpgradeRepository
     {
         public int SaveCount { get; private set; }
 

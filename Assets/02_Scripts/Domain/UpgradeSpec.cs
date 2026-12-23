@@ -11,6 +11,7 @@ public class UpgradeSpec
     public MagicStageSpec[] MagicStages;
     public RepeatUpgradeSpec Damage;
     public RepeatUpgradeSpec SpellBook;
+    public CompanionSpec[] Companions;
 
     /// <summary>
     /// 최대치가 있는 강화는 마법 단계뿐이다.
@@ -21,7 +22,7 @@ public class UpgradeSpec
     }
 
     /// <summary>
-    /// 현재 레벨에서 다음 레벨로 올라가는 비용. 최대치이면 false를 돌려준다.
+    /// 현재 레벨에서 다음 레벨로 올라가는 비용. 최대치이거나 해금하지 않은 동료이면 false를 돌려준다.
     /// </summary>
     public bool TryGetNextCost(UpgradeType type, int level, out Experience cost)
     {
@@ -42,10 +43,27 @@ public class UpgradeSpec
                 cost = SpellBook.GetNextCost(level);
                 break;
             default:
-                throw new ArgumentOutOfRangeException(nameof(type), type, null);
+                if (!TryGetCompanion(type, out CompanionSpec companion))
+                    throw new ArgumentOutOfRangeException(nameof(type), type, null);
+
+                // 레벨 0은 경험치가 아니라 Jam으로 해금한다.
+                if (level == 0)
+                    return false;
+
+                cost = companion.GetNextCost(level);
+                break;
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// 동료가 아닌 종류이면 false를 돌려준다.
+    /// </summary>
+    public bool TryGetCompanion(UpgradeType type, out CompanionSpec companion)
+    {
+        companion = Array.Find(Companions, candidate => candidate.Type == type);
+        return companion != null;
     }
 
     public MagicStageSpec GetMagicStage(int stage)

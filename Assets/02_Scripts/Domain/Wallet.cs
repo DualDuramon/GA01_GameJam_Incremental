@@ -38,4 +38,26 @@ public class Wallet
         ExperienceChanged?.Invoke(Experience);
         return true;
     }
+
+    /// <summary>
+    /// 경험치와 같은 규칙이다. 비용이 0이면 쓸 수 없는 것으로 본다.
+    /// </summary>
+    public bool CanAffordJam(double cost)
+    {
+        return cost > 0d && cost <= Jam + Rounding.GetTolerance(Jam);
+    }
+
+    /// <summary>
+    /// 부족하면 차감하지 않고 false를 돌려준다.
+    /// </summary>
+    public bool TrySpendJam(double cost)
+    {
+        if (!CanAffordJam(cost))
+            return false;
+
+        // 오차 안에서 비용이 더 크면 음수가 되므로 0으로 맞춘다.
+        Jam = Math.Max(0d, Jam - cost);
+        JamChanged?.Invoke(Jam);
+        return true;
+    }
 }
