@@ -1719,6 +1719,9 @@ MonoBehaviour:
   _fadeImage: {fileID: 606907439}
   _portalPrefab: {fileID: 439682714516546187, guid: 6e2d5c22d6c4c9d4a8ff0ed264bec010, type: 3}
   _portalPoint: {fileID: 1161351572}
+  _portalOpenDuration: 0.4
+  _portalOpenAngle: 180
+  _portalOpenEase: 27
   _portalDuration: 1
   _fadeOutDuration: 0.5
   _darkDuration: 0.3
@@ -1736,7 +1739,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1161351572}
   - {fileID: 1780742944}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -2125,11 +2127,11 @@ Transform:
   m_GameObject: {fileID: 1161351571}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -1.92}
+  m_LocalPosition: {x: 0, y: 0.3, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 813072209}
+  m_Father: {fileID: 2962753477034381803}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1340582214
 GameObject:
@@ -2707,6 +2709,9 @@ MonoBehaviour:
   _monsterRegistry: {fileID: 563976397}
   _monsterPrefab: {fileID: 3252487987733143465, guid: 477101bda53020942a6cbe2381797cd5, type: 3}
   _minSpacing: 1.2
+  _magicCirclePrefab: {fileID: 130371810037123645, guid: 98783eafbabdb99478e8001a6ea75f2c, type: 3}
+  _magicCircleScale: 1.3
+  _magicCircleLifetime: 4
 --- !u!4 &1648533619
 Transform:
   m_ObjectHideFlags: 0
@@ -3966,6 +3971,9 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 4090588217103107070, guid: 2dfdbd7aefda9624d90b27f4c757f88a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1161351572}
     - targetCorrespondingSourceObject: {fileID: 6423327421357493895, guid: 2dfdbd7aefda9624d90b27f4c757f88a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1811922206}

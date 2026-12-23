@@ -4,7 +4,7 @@ using UnityEngine;
 using Random = UnityEngine.Random;
 
 /// <summary>
-/// 해골을 필드 limit만큼 만들어 보관하고, 필드를 시작할 때와 일정 시간마다 군집에 놓는다.
+/// 해골을 필드 limit만큼 만들어 보관하고, 필드를 시작할 때와 일정 시간마다 군집에 놓는다. 추가로 소환할 때는 마법진을 띄운다.
 /// 언제 채우고 비우는지는 FieldManager가 정하며, 필드 전환은 모른다.
 /// </summary>
 public class MonsterSpawner : MonoBehaviour
@@ -18,8 +18,18 @@ public class MonsterSpawner : MonoBehaviour
     [Tooltip("같은 군집의 해골과 띄울 최소 간격. 중심끼리 잰다.")]
     [SerializeField, Min(0f)] private float _minSpacing = 1.2f;
 
+    [Header("소환 마법진")]
+    [SerializeField] private GameObject _magicCirclePrefab;
+    [Tooltip("프리팹의 원래 크기에 곱하는 배율. 군집 영역을 덮도록 맞춘다.")]
+    [SerializeField, Min(0f)] private float _magicCircleScale = 1.3f;
+    [Tooltip("마법진을 파괴하기까지의 시간(초).")]
+    [SerializeField, Min(0f)] private float _magicCircleLifetime = 4f;
+
     private readonly List<Monster> _monsters = new();
     private readonly List<Monster> _neighbors = new();
+
+    // 수명이 소환 간격보다 길면 둘 이상 떠 있을 수 있다.
+    private readonly List<GameObject> _magicCircles = new();
 
     private IReadOnlyList<MonsterCluster> _clusters;
     private bool _isSpawning;
@@ -78,6 +88,13 @@ public class MonsterSpawner : MonoBehaviour
             monster.gameObject.SetActive(false);
         }
 
+        // 남겨 두면 밝아진 새 맵에 이전 필드의 마법진이 보인다. 이미 수명이 끝난 것은 무시된다.
+        foreach (GameObject magicCircle in _magicCircles)
+        {
+            Destroy(magicCircle);
+        }
+
+        _magicCircles.Clear();
         _monsterRegistry.Clear();
     }
 
@@ -112,6 +129,18 @@ public class MonsterSpawner : MonoBehaviour
         {
             Place(cluster);
         }
+
+        ShowMagicCircle(cluster.transform.position);
+    }
+
+    private void ShowMagicCircle(Vector3 position)
+    {
+        GameObject magicCircle = Instantiate(_magicCirclePrefab, position, Quaternion.identity);
+        magicCircle.transform.localScale *= _magicCircleScale;
+        Destroy(magicCircle, _magicCircleLifetime);
+
+        _magicCircles.RemoveAll(circle => circle == null);
+        _magicCircles.Add(magicCircle);
     }
 
     private void Place(MonsterCluster cluster)

@@ -15,8 +15,14 @@ public class StageTransition : MonoBehaviour
 
     [Header("포탈")]
     [SerializeField] private GameObject _portalPrefab;
-    [Tooltip("포탈이 나타날 곳. 화면 가운데 바닥이다.")]
+    [Tooltip("포탈이 나타날 곳. 마법사의 발밑이다.")]
     [SerializeField] private Transform _portalPoint;
+    [Tooltip("점에서 원래 크기로 열리는 시간(초). 포탈 시간 안에 포함된다.")]
+    [SerializeField, Min(0f)] private float _portalOpenDuration = 0.4f;
+    [Tooltip("열리는 동안 위쪽 축으로 도는 각도.")]
+    [SerializeField] private float _portalOpenAngle = 180f;
+    [Tooltip("크기와 회전에 함께 쓰는 가속 곡선.")]
+    [SerializeField] private Ease _portalOpenEase = Ease.OutBack;
 
     [Header("시간(초)")]
     [SerializeField, Min(0f)] private float _portalDuration = 1f;
@@ -30,6 +36,7 @@ public class StageTransition : MonoBehaviour
     public async UniTask PlayAsync(Action onDark, CancellationToken cancellationToken)
     {
         GameObject portal = Instantiate(_portalPrefab, _portalPoint.position, _portalPoint.rotation);
+        OpenPortal(portal);
         await UniTask.Delay(TimeSpan.FromSeconds(_portalDuration), cancellationToken: cancellationToken);
 
         _fadeImage.enabled = true;
@@ -41,6 +48,23 @@ public class StageTransition : MonoBehaviour
 
         await FadeAsync(0f, _fadeInDuration, cancellationToken);
         _fadeImage.enabled = false;
+    }
+
+    /// <summary>
+    /// 끝나기를 기다리지 않으므로, 도중에 포탈이 파괴되면 트윈도 함께 끝나도록 묶는다.
+    /// </summary>
+    private void OpenPortal(GameObject portal)
+    {
+        Vector3 openScale = portal.transform.localScale;
+        portal.transform.localScale = Vector3.zero;
+
+        portal.transform.DOScale(openScale, _portalOpenDuration)
+            .SetEase(_portalOpenEase)
+            .SetLink(portal);
+
+        portal.transform.DORotate(Vector3.up * _portalOpenAngle, _portalOpenDuration, RotateMode.WorldAxisAdd)
+            .SetEase(_portalOpenEase)
+            .SetLink(portal);
     }
 
     private UniTask FadeAsync(float alpha, float duration, CancellationToken cancellationToken)
