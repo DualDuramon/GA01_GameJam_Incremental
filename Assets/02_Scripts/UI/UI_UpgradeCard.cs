@@ -6,14 +6,14 @@ using UnityEngine.UI;
 
 /// <summary>
 /// 강화 카드 한 장. 레벨, 다음 구매의 변화, 비용을 보여 주고 클릭하면 구매를 요청한다.
-/// 살 수 있는지는 도메인이 판단한다. 잠긴 카드는 잠금 표시만 하고 매니저를 읽지 않는다.
+/// 해금하지 않은 동료(레벨 0)는 잠긴 카드로 보여 주고, 클릭하면 Jam으로 해금한다. 살 수 있는지는 도메인이 판단한다.
 /// </summary>
 public class UI_UpgradeCard : MonoBehaviour
 {
     [SerializeField] private UpgradeType _type;
 
-    [Tooltip("아직 살 수 없는 동료 카드. 켜면 강화 종류를 쓰지 않는다.")]
-    [SerializeField] private bool _isLocked;
+    [Tooltip("해금하기 전에 보여 줄 설명. 동료 카드에만 적는다.")]
+    [SerializeField] private string _lockedDescription;
 
     [Header("참조")]
     [SerializeField] private Button _button;
@@ -21,7 +21,8 @@ public class UI_UpgradeCard : MonoBehaviour
     [SerializeField] private TMP_Text _levelText;
     [SerializeField] private TMP_Text _descriptionText;
     [SerializeField] private TMP_Text _costText;
-    [SerializeField] private GameObject _lockedOverlay;
+    [Tooltip("잠긴 동안 레벨 자리에 보이는 자물쇠.")]
+    [SerializeField] private GameObject _lockIcon;
 
     [Header("연출")]
     [SerializeField, Range(0f, 1f)] private float _unaffordableAlpha = 0.5f;
@@ -39,36 +40,44 @@ public class UI_UpgradeCard : MonoBehaviour
 
     private void OnEnable()
     {
-        _lockedOverlay.SetActive(_isLocked);
-        _levelText.gameObject.SetActive(!_isLocked);
-        _descriptionText.gameObject.SetActive(!_isLocked);
-
-        if (_isLocked)
-        {
-            _button.interactable = false;
-            return;
-        }
-
         // 꺼질 때 매니저가 이미 파괴되었을 수 있으므로 구독한 대상을 보관한다.
         _manager = UpgradeManager.Instance;
         _wallet = CurrencyManager.Instance.Wallet;
-        _manager.Changed += Refresh;
-        _wallet.ExperienceChanged += RefreshAffordable;
+        _manager.Changed += HandleUpgradeChanged;
+        _wallet.ExperienceChanged += HandleExperienceChanged;
+        _wallet.JamChanged += HandleJamChanged;
         Refresh();
     }
 
     private void OnDisable()
     {
-        if (_isLocked)
-            return;
+        _manager.Changed -= HandleUpgradeChanged;
+        _wallet.ExperienceChanged -= HandleExperienceChanged;
+        _wallet.JamChanged -= HandleJamChanged;
+    }
 
-        _manager.Changed -= Refresh;
-        _wallet.ExperienceChanged -= RefreshAffordable;
+    private void HandleUpgradeChanged(UpgradeType type)
+    {
+        // 피해량 강화가 마법 단계 카드의 설명도 바꾸므로 종류를 가리지 않는다.
+        Refresh();
+    }
+
+    private void HandleExperienceChanged(Experience held)
+    {
+        RefreshAffordable();
+    }
+
+    private void HandleJamChanged(double held)
+    {
+        RefreshAffordable();
     }
 
     private void HandleClick()
     {
-        if (!_manager.TryPurchase(_type))
+        bool isLocked = _manager.Levels.GetLevel(_type) == 0;
+        bool isBought = isLocked ? _manager.TryUnlock(_type) : _manager.TryPurchase(_type);
+
+        if (!isBought)
             return;
 
         // 연달아 사면 처음부터 다시 재생한다.
@@ -83,28 +92,52 @@ public class UI_UpgradeCard : MonoBehaviour
     private void Refresh()
     {
         int level = _manager.Levels.GetLevel(_type);
-        bool hasNext = _manager.Spec.TryGetNextCost(_type, level, out Experience cost);
+        bool isLocked = level == 0;
 
-        _levelText.text = hasNext ? $"Lv. {level}" : "Lv.max";
-        _descriptionText.text = GetDescription(level);
-        _costText.text = hasNext ? $"경험치 {NumberFormatter.FormatCeil(cost.Amount)}" : "최종 단계";
+        _lockIcon.SetActive(isLocked);
+        _levelText.gameObject.SetActive(!isLocked);
 
-        RefreshAffordable(_wallet.Experience);
+        if (isLocked)
+        {
+            _manager.Spec.TryGetCompanion(_type, out CompanionSpec companion);
+            _descriptionText.text = _lockedDescription;
+            _costText.text = $"Jam {NumberFormatter.FormatCeil(companion.UnlockJam)}";
+        }
+        else
+        {
+            bool hasNext = _manager.Spec.TryGetNextCost(_type, level, out Experience cost);
+            _levelText.text = hasNext ? $"Lv. {level}" : "Lv.max";
+            _descriptionText.text = GetDescription(level);
+            _costText.text = hasNext ? $"경험치 {NumberFormatter.FormatCeil(cost.Amount)}" : "최종 단계";
+        }
+
+        RefreshAffordable();
     }
 
     /// <summary>
     /// 구슬이 도착할 때마다 불리므로 글자는 다시 만들지 않는다.
     /// </summary>
-    private void RefreshAffordable(Experience held)
+    private void RefreshAffordable()
     {
         int level = _manager.Levels.GetLevel(_type);
-        bool hasNext = _manager.Spec.TryGetNextCost(_type, level, out Experience cost);
-        bool canPurchase = hasNext && held.CanAfford(cost);
+        bool canBuy;
 
-        _button.interactable = canPurchase;
+        if (level == 0)
+        {
+            _manager.Spec.TryGetCompanion(_type, out CompanionSpec companion);
+            canBuy = _wallet.CanAffordJam(companion.UnlockJam);
+        }
+        else
+        {
+            canBuy = _manager.Spec.TryGetNextCost(_type, level, out Experience cost)
+                && _wallet.Experience.CanAfford(cost);
+        }
 
-        // 최종 단계는 살 수 없지만 경험치 부족과 구분하려고 흐리게 하지 않는다.
-        _canvasGroup.alpha = canPurchase || !hasNext ? 1f : _unaffordableAlpha;
+        _button.interactable = canBuy;
+
+        // 최종 단계는 살 수 없지만 재화 부족과 구분하려고 흐리게 하지 않는다.
+        bool isMaxLevel = _manager.Spec.IsMaxLevel(_type, level);
+        _canvasGroup.alpha = canBuy || isMaxLevel ? 1f : _unaffordableAlpha;
     }
 
     private string GetDescription(int level)
@@ -128,8 +161,24 @@ public class UI_UpgradeCard : MonoBehaviour
                 return $"경험치 획득\n{current}% → {next}%";
 
             default:
-                return string.Empty;
+                return GetCompanionDescription(spec, level);
         }
+    }
+
+    /// <summary>
+    /// 피해만 다음 값까지 보여 준다. 주기는 강화로 변하는 동료에만 붙인다.
+    /// </summary>
+    private string GetCompanionDescription(UpgradeSpec spec, int level)
+    {
+        spec.TryGetCompanion(_type, out CompanionSpec companion);
+
+        string damageChange = GetDamageChange(companion.GetDamage(level), companion.GetDamage(level + 1));
+        string range = $"범위 {FormatStat(companion.GetRange(level))}";
+        string period = companion.PeriodGrowth != 1d
+            ? $" · 주기 {FormatStat(companion.GetPeriod(level))}초"
+            : string.Empty;
+
+        return $"{damageChange}\n{range}{period}";
     }
 
     private string GetMagicStageDescription(UpgradeSpec spec, int stage, int damageLevel)

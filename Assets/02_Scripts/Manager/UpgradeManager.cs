@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// 강화의 진입점. 기획 데이터와 레벨을 불러와 보관하고, 구매 요청을 받아 결과를 알린다.
+/// 강화의 진입점. 기획 데이터와 레벨을 불러와 보관하고, 구매와 해금 요청을 받아 결과를 알린다.
 /// 씬이 바뀌어도 유지되며, 플레이어와 UI는 모른다.
 /// </summary>
 [DefaultExecutionOrder(-100)]
@@ -12,8 +12,12 @@ public class UpgradeManager : MonoBehaviour
     [SerializeField] private UpgradeSpecData _specData;
 
     private PurchaseUpgradeUseCase _purchaseUseCase;
+    private UnlockCompanionUseCase _unlockUseCase;
 
-    public event Action Changed;
+    /// <summary>
+    /// 강화나 해금에 성공한 뒤 그 종류를 알린다. 레벨이 1이면 방금 해금한 동료다.
+    /// </summary>
+    public event Action<UpgradeType> Changed;
 
     public static UpgradeManager Instance { get; private set; }
 
@@ -36,6 +40,7 @@ public class UpgradeManager : MonoBehaviour
         Spec = repository.LoadSpec();
         Levels = repository.LoadLevels();
         _purchaseUseCase = new PurchaseUpgradeUseCase(Spec, Levels, _currencyManager.Wallet, repository);
+        _unlockUseCase = new UnlockCompanionUseCase(Spec, Levels, _currencyManager.Wallet, repository);
         ApplyGainMultiplier();
     }
 
@@ -48,7 +53,19 @@ public class UpgradeManager : MonoBehaviour
             return false;
 
         ApplyGainMultiplier();
-        Changed?.Invoke();
+        Changed?.Invoke(type);
+        return true;
+    }
+
+    /// <summary>
+    /// 동료를 Jam으로 해금한다. 이미 해금했거나 Jam이 부족하면 아무것도 바꾸지 않고 false를 돌려준다.
+    /// </summary>
+    public bool TryUnlock(UpgradeType type)
+    {
+        if (!_unlockUseCase.Execute(type))
+            return false;
+
+        Changed?.Invoke(type);
         return true;
     }
 

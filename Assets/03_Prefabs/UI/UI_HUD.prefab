@@ -5861,8 +5861,12 @@ PrefabInstance:
       value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 3625717063195766401, guid: 4bb3c0581587a33458a242b618bbdc8b, type: 3}
-      propertyPath: _isLocked
-      value: 1
+      propertyPath: _type
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 3625717063195766401, guid: 4bb3c0581587a33458a242b618bbdc8b, type: 3}
+      propertyPath: _lockedDescription
+      value: "\uC804\uC7A5\uC744 \uAC00\uB974\uB294 \uAC80\uAE30"
       objectReference: {fileID: 0}
     - target: {fileID: 5770386659435222794, guid: 4bb3c0581587a33458a242b618bbdc8b, type: 3}
       propertyPath: m_Pivot.x
@@ -6007,8 +6011,12 @@ PrefabInstance:
       value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 3625717063195766401, guid: 4bb3c0581587a33458a242b618bbdc8b, type: 3}
-      propertyPath: _isLocked
-      value: 1
+      propertyPath: _type
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3625717063195766401, guid: 4bb3c0581587a33458a242b618bbdc8b, type: 3}
+      propertyPath: _lockedDescription
+      value: "\uBC94\uC704 \uD654\uC0B4\uBE44"
       objectReference: {fileID: 0}
     - target: {fileID: 5770386659435222794, guid: 4bb3c0581587a33458a242b618bbdc8b, type: 3}
       propertyPath: m_Pivot.x

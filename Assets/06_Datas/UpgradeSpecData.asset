@@ -64,3 +64,32 @@ MonoBehaviour:
       FirstCost: 120
       CostGrowth: 1.9
       EffectGrowth: 1.25
+    Companions:
+    - Type: 3
+      UnlockJam: 5
+      FirstAttackDelay: 1
+      FirstCost: 150
+      CostGrowth: 1.25
+      BaseDamage: 8
+      DamageGrowth: 1.22
+      BaseRange: 3
+      RangeStep: 0.1
+      MaxRange: 6
+      BasePeriod: 3
+      PeriodGrowth: 0.97
+      MinPeriod: 1
+      AttackDuration: 1.5
+    - Type: 4
+      UnlockJam: 10
+      FirstAttackDelay: 3
+      FirstCost: 400
+      CostGrowth: 1.25
+      BaseDamage: 60
+      DamageGrowth: 1.22
+      BaseRange: 8
+      RangeStep: 0.3
+      MaxRange: 16
+      BasePeriod: 60
+      PeriodGrowth: 1
+      MinPeriod: 60
+      AttackDuration: 1.5
