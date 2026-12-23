@@ -2697,6 +2697,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4090588217103107070}
   - component: {fileID: 9129482752320179553}
+  - component: {fileID: 1349638050719515904}
   m_Layer: 0
   m_Name: Player_Sorcerer
   m_TagString: Untagged
@@ -2744,6 +2745,21 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1349638050719515904
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5104647300794602562}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 968d43fcedbd910418d2a409920275d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  _data: {fileID: 11400000, guid: 9f2cf48e53d52654e9ce82a93392d107, type: 2}
+  _hitHeight: 1.2
+  _damageTextHeight: 2.6
 --- !u!1 &5237070375914833759
 GameObject:
   m_ObjectHideFlags: 0
