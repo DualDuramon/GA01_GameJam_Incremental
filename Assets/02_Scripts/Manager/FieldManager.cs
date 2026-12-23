@@ -18,6 +18,7 @@ public class FieldManager : MonoBehaviour
 
     [Header("플레이어")]
     [SerializeField] private PlayerNormalAttack _playerAttack;
+    [SerializeField] private CompanionManager _companionManager;
     [SerializeField] private ExperienceOrbSpawner _orbSpawner;
 
     private Field _currentField;
@@ -90,10 +91,12 @@ public class FieldManager : MonoBehaviour
     {
         StopHunting();
         _playerAttack.SetLocked(true);
+        _companionManager.SetLocked(true);
 
         await _transition.PlayAsync(EnterNextField, cancellationToken);
 
         _playerAttack.SetLocked(false);
+        _companionManager.SetLocked(false);
         StartHunting();
     }
 

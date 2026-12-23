@@ -1590,6 +1590,7 @@ MonoBehaviour:
   _monsterRegistry: {fileID: 563976397}
   _transition: {fileID: 813072208}
   _playerAttack: {fileID: 6226074886574193450}
+  _companionManager: {fileID: 1604329529}
   _orbSpawner: {fileID: 1851358657}
 --- !u!4 &734866017
 Transform:
@@ -2756,6 +2757,7 @@ MonoBehaviour:
   _bossAI: {fileID: 2085362275}
   _playerHealth: {fileID: 2126220604772841064}
   _playerAttack: {fileID: 6226074886574193450}
+  _companionManager: {fileID: 1604329529}
   _orbSpawner: {fileID: 1851358657}
   _normalHud: {fileID: 880661402}
   _bossHud: {fileID: 1132678225}

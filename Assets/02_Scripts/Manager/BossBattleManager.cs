@@ -23,6 +23,7 @@ public class BossBattleManager : MonoBehaviour
     [Header("플레이어")]
     [SerializeField] private PlayerHealth _playerHealth;
     [SerializeField] private PlayerNormalAttack _playerAttack;
+    [SerializeField] private CompanionManager _companionManager;
     [SerializeField] private ExperienceOrbSpawner _orbSpawner;
 
     [Header("HUD")]
@@ -55,23 +56,26 @@ public class BossBattleManager : MonoBehaviour
     {
         _fieldManager.StopHunting();
 
-        // 떨어지던 마법을 먼저 없애야 구슬이 새로 나오지 않는다.
+        // 떨어지던 마법과 동료의 공격을 먼저 없애야 구슬이 새로 나오지 않는다.
         _playerAttack.SetLocked(true);
+        _companionManager.SetLocked(true);
         _upgradeBar.SetLocked(true);
         _orbSpawner.CollectFlyingOrbs();
 
         await _transition.PlayAsync(EnterBossField, cancellationToken);
 
         _playerAttack.SetLocked(false);
+        _companionManager.SetLocked(false);
         _bossAI.Begin();
 
-        // 운석과 구체의 피해는 Update에서 들어온다. 프레임 끝에 확인해야 동시에 쓰러진 것을 알 수 있다.
+        // 피해는 Update와 LateUpdate(검기)에서 들어온다. 프레임 끝에 확인해야 동시에 쓰러진 것을 알 수 있다.
         await UniTask.WaitUntil(
             () => _boss.IsDead || _playerHealth.IsDead,
             PlayerLoopTiming.LastPostLateUpdate,
             cancellationToken);
 
         _playerAttack.SetLocked(true);
+        _companionManager.SetLocked(true);
         _bossAI.Stop();
 
         // 동시에 쓰러지면 승리이므로 보스를 먼저 본다.
@@ -89,6 +93,7 @@ public class BossBattleManager : MonoBehaviour
         await _transition.PlayAsync(EnterNormalField, cancellationToken);
 
         _playerAttack.SetLocked(false);
+        _companionManager.SetLocked(false);
         _upgradeBar.SetLocked(false);
         _isInProgress = false;
         _fieldManager.StartHunting();
