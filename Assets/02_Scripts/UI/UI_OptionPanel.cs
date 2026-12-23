@@ -18,6 +18,8 @@ public class UI_OptionPanel : MonoBehaviour
     [SerializeField] private Slider _sfxSlider;
     [SerializeField] private TMP_Text _sfxText;
 
+    public bool IsOpen => _panel.activeSelf;
+
     private void Awake()
     {
         _closeButton.onClick.AddListener(Close);
