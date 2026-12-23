@@ -2,7 +2,7 @@ using System;
 using Newtonsoft.Json;
 using UnityEngine.Scripting;
 
-// 서버와 주고받는 형식. 플레이어 데이터는 ServerPlayerData에 있다.
+// 서버와 주고받는 형식. 플레이어 데이터는 ServerPlayerData, 강화 기획 데이터는 ServerUpgradeSpec에 있다.
 // 웹 빌드에서 지워지면 값을 읽지 못하므로 모두 Preserve를 붙인다.
 
 /// <summary>

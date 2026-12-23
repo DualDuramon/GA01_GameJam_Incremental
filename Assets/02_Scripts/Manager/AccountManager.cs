@@ -9,7 +9,6 @@ using UnityEngine;
 /// </summary>
 public class AccountManager : MonoBehaviour
 {
-    [SerializeField] private UpgradeSpecData _upgradeSpecData;
     [Tooltip("서버 주소. 공개할 때는 https 주소로 바꾼다.")]
     [SerializeField] private string _serverUrl = "http://127.0.0.1:8000";
 
@@ -33,7 +32,7 @@ public class AccountManager : MonoBehaviour
         // 계정은 토큰으로 구분하므로 계정 ID를 쓰지 않는다.
         _loginUseCase = new LoginUseCase(
             accountRepository,
-            _ => CreatePlayerData(new ServerPlayerDataRepository(client, _clock, _upgradeSpecData)));
+            _ => CreatePlayerData(new ServerPlayerDataRepository(client, _clock)));
     }
 
     /// <summary>
