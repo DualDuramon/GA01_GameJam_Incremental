@@ -14,9 +14,7 @@ public class BossBattleManager : MonoBehaviour
 
     [Header("맵")]
     [SerializeField] private StageTransition _transition;
-    [SerializeField] private GameObject _normalField;
-    [SerializeField] private GameObject _bossField;
-    [SerializeField] private MonsterRegistry _monsterRegistry;
+    [SerializeField] private FieldManager _fieldManager;
 
     [Header("보스")]
     [SerializeField] private BossMonster _boss;
@@ -38,9 +36,10 @@ public class BossBattleManager : MonoBehaviour
     private bool _isInProgress;
 
     /// <summary>
-    /// 이미 진행 중이거나 회복 중이면 도전할 수 없다.
+    /// 이미 진행 중이거나, 소탕 전환 중이거나, 회복 중이면 도전할 수 없다.
     /// </summary>
     public bool CanChallenge => !_isInProgress
+        && _fieldManager.IsHunting
         && ProgressManager.Instance.Progress.GetRecoveryRemaining(DateTime.UtcNow) <= TimeSpan.Zero;
 
     public void Challenge()
@@ -54,6 +53,8 @@ public class BossBattleManager : MonoBehaviour
 
     private async UniTaskVoid RunBattleAsync(CancellationToken cancellationToken)
     {
+        _fieldManager.StopHunting();
+
         // 떨어지던 마법을 먼저 없애야 구슬이 새로 나오지 않는다.
         _playerAttack.SetLocked(true);
         _upgradeBar.SetLocked(true);
@@ -90,13 +91,13 @@ public class BossBattleManager : MonoBehaviour
         _playerAttack.SetLocked(false);
         _upgradeBar.SetLocked(false);
         _isInProgress = false;
+        _fieldManager.StartHunting();
     }
 
     private void EnterBossField()
     {
-        _normalField.SetActive(false);
-        _monsterRegistry.Clear();
-        _bossField.SetActive(true);
+        // 명단을 비운 뒤에 보스가 등록되어야 한다.
+        _fieldManager.ChangeField(false);
 
         _playerHealth.Restore();
         _boss.Revive();
@@ -112,9 +113,9 @@ public class BossBattleManager : MonoBehaviour
 
     private void EnterNormalField()
     {
-        _bossField.SetActive(false);
-        _monsterRegistry.Clear();
-        _normalField.SetActive(true);
+        // 패배하면 보스가 살아 있으므로 직접 끈다.
+        _boss.gameObject.SetActive(false);
+        _fieldManager.ChangeField(true);
 
         _bossHud.SetActive(false);
         _normalHud.SetActive(true);
