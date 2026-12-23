@@ -152,11 +152,18 @@ public class MonsterSpawner : MonoBehaviour
     {
         Monster monster = _monsters.Find(candidate => !candidate.gameObject.activeSelf);
 
+        if (monster == null)
+        {
+            monster = FindOldestCorpse();
+        }
+
         // 플레이 중에 필드 limit을 늘리면 만들어 둔 수가 모자랄 수 있다.
         if (monster == null)
             return;
 
         // 켜진 NavMeshAgent는 위치만 바꾸면 제대로 옮겨지지 않으므로 꺼진 채로 옮긴다.
+        // 시체를 다시 쓸 때도 한 번 꺼야 켜지면서 이전 상태가 지워진다.
+        monster.gameObject.SetActive(false);
         monster.transform.SetParent(cluster.transform);
         monster.transform.SetPositionAndRotation(
             PickPosition(cluster),
@@ -164,6 +171,21 @@ public class MonsterSpawner : MonoBehaviour
 
         monster.gameObject.SetActive(true);
         _monsterRegistry.Register(monster);
+    }
+
+    private Monster FindOldestCorpse()
+    {
+        Monster oldest = null;
+
+        foreach (Monster monster in _monsters)
+        {
+            if (monster.IsDead && (oldest == null || monster.DeathTime < oldest.DeathTime))
+            {
+                oldest = monster;
+            }
+        }
+
+        return oldest;
     }
 
     /// <summary>
@@ -198,6 +220,10 @@ public class MonsterSpawner : MonoBehaviour
     {
         foreach (Monster neighbor in _neighbors)
         {
+            // 곧 사라질 시체는 자리를 막지 않는다.
+            if (neighbor.IsDead)
+                continue;
+
             float dx = neighbor.Position.x - position.x;
             float dz = neighbor.Position.z - position.z;
 

@@ -1,14 +1,16 @@
 using UnityEngine;
 
 /// <summary>
-/// 몬스터 한 마리의 HP를 관리한다. 피격되면 자기 체력 UI를 갱신하고,
-/// 죽으면 스스로 비활성화되어 즉시 사라진다. 다시 활성화되면 HP가 가득 찬다.
+/// 몬스터 한 마리의 HP를 관리한다. 피격되면 자기 체력 UI를 갱신한다.
+/// HP가 0이 되면 그 순간 죽은 것이고, 쓰러지는 모습만 시체로 잠시 남았다가 꺼진다. 다시 활성화되면 HP가 가득 찬다.
 /// 피격과 사망을 바깥에 알리는 일은 명단(MonsterRegistry)이 맡는다.
 /// </summary>
 public class Monster : MonoBehaviour, IDamageable, IExperienceDropper
 {
     [SerializeField] private MonsterData _data;
     [SerializeField] private UI_MonsterHealthBar _healthBar;
+    [SerializeField] private MonsterMovement _movement;
+    [SerializeField] private MonsterAnimation _animation;
 
     [Tooltip("범위 판정에 쓰는 몸통 반경. 칼이나 투구처럼 튀어나온 부분은 제외한다.")]
     [SerializeField, Min(0f)] private float _bodyRadius = 0.3f;
@@ -21,6 +23,12 @@ public class Monster : MonoBehaviour, IDamageable, IExperienceDropper
     public double MaxHp => _data.MaxHp;
     public float BodyRadius => _bodyRadius;
     public bool IsDead => CurrentHp <= 0d;
+
+    /// <summary>
+    /// 죽은 시각. 시체일 때만 의미가 있다.
+    /// </summary>
+    public float DeathTime { get; private set; }
+
     public Vector3 Position => transform.position;
     public Vector3 DamageTextPosition => transform.position + Vector3.up * _damageTextHeight;
 
@@ -46,7 +54,10 @@ public class Monster : MonoBehaviour, IDamageable, IExperienceDropper
 
         if (IsDead)
         {
-            gameObject.SetActive(false);
+            DeathTime = Time.time;
+            _healthBar.Hide();
+            _movement.Stop();
+            _animation.PlayDeath();
             return true;
         }
 

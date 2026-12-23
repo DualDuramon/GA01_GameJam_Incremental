@@ -14,7 +14,7 @@
 
 | 번호 | 주제 | 결정 | 상태 |
 | --- | --- | --- | --- |
-| ADR-01 | 행동 반복 | 새 컴포넌트 `MonsterMovement`가 `Update`에서 대기와 이동 두 상태를 처리한다 | 승인 |
+| ADR-01 | 행동 반복 | 새 컴포넌트 `MonsterMovement`가 `Update`에서 대기와 이동 두 상태를 처리한다. 죽으면 정지한다(2026-12-24 추가) | 승인 |
 | ADR-02 | 군집과 소속 | `MonsterCluster`의 자식으로 두면 소속된다. 군집이 없으면 스폰될 때 한 번 경고하고 임시 군집을 만든다 | 승인 |
 | ADR-03 | 목적지 고르기 | 후보를 뽑아 검사하고 실패하면 다시 뽑는다. 검사는 `MonsterCluster`가 맡는다 | 승인 |
 | ADR-04 | 비켜 가기와 도착 | 에이전트 반경은 몸통과 같은 0.3이다 | 승인 |
@@ -32,7 +32,7 @@
 
 - 대기 → 추첨 → 이동을 몬스터마다 따로 반복한다. 연속 대기 한도를 채우면 추첨 없이 이동한다.
 - 이동 중에는 도착했는지, 이동 포기 시간이 지났는지를 매 프레임 확인해야 한다.
-- 피격되어도 하던 행동을 이어간다. 죽으면 즉시 사라진다.
+- 피격되어도 하던 행동을 이어간다. 죽으면 즉시 멈추고, 쓰러지는 모습만 시체로 남았다가 사라진다(2026-12-24 변경). 이전에는 즉시 사라졌다.
 - 공격 ADR-05는 "기다린 뒤 이어서 할 일이 있는 곳"에만 UniTask를 쓰기로 했다.
 
 **결정**
@@ -48,6 +48,10 @@
 - 연속 대기 횟수는 대기를 시작할 때 1을 더하고, 이동을 시도할 때 0으로 되돌린다. 그래서 이동 후 첫 대기가 1번으로 세어진다. 목적지를 찾지 못해도 이동을 시도한 것이므로 0이 된다.
 - 활성화될 때마다 횟수를 0으로 되돌리고 대기부터 시작한다. 게임 시작과 재등장을 같은 코드로 처리한다.
 - `Monster`와 `MonsterRegistry`는 이동을 모른다. 이동 쪽도 피격 알림을 받지 않으므로 "맞아도 하던 행동을 이어간다"는 규칙이 따로 처리하지 않아도 지켜진다. 죽으면 `Monster`가 오브젝트를 비활성화하므로 이동도 멈춘다.
+- **변경(2026-12-24, 애니메이션):** 죽어도 시체가 남으므로 비활성화만으로는 이동을 멈출 수 없다. 이제 `Monster`가 죽는 순간 `MonsterMovement.Stop`을 직접 호출한다. 이때 **정지** 상태가 되고 `NavMeshAgent`를 꺼서 다른 몬스터의 길도 막지 않는다. 정지는 다시 활성화될 때까지 이어지며, 매 프레임 확인하는 것은 없다. `MonsterRegistry`는 여전히 이동을 모른다.
+- **추가(2026-12-24, 애니메이션):** 대기, 걷기, 사망 동작은 새 컴포넌트 `MonsterAnimation`이 재생한다.
+  - 걷기 배속은 `NavMeshAgent`의 실제 속도 ÷ 클립의 발 속도(0.47)다. 이동 속도 1.5에서 약 3.2배가 된다. 에디터에서 잰 디딘 발의 평균 속도는 1.51이다.
+  - 사망 동작(2초)이 끝나면 `MonsterAnimation`이 오브젝트를 비활성화한다. 그 전에 해골이 모자라면 `MonsterSpawner`가 가장 오래된 시체를 껐다 켜서 다시 쓴다.
 
 **검토한 대안**
 
@@ -305,7 +309,8 @@
 | Monster | `MonsterMovement` | **추가** | 대기와 이동을 반복하고 목적지 후보를 뽑는다. 군집이 없으면 임시 군집을 만든다 | `MonsterCluster`, `Monster`, `MonsterData`, `NavMeshAgent` |
 | Monster | `MonsterCluster` | **추가** | 군집의 원을 나타내고, 어떤 점이 영역 안의 걸을 수 있는 곳인지 검사한다 | NavMesh |
 | Monster | `MonsterData` | 수정 | 이동 수치를 추가로 담는다 | 없음 |
-| Monster | `Monster` | 수정 | 자신의 `MonsterData`를 읽기 전용으로 공개한다 | `MonsterData`, `UI_MonsterHealthBar` |
+| Monster | `Monster` | 수정 | 자신의 `MonsterData`를 읽기 전용으로 공개한다. 죽으면 이동을 멈추고 사망 동작을 재생하게 한다(2026-12-24) | `MonsterData`, `UI_MonsterHealthBar`, `MonsterMovement`, `MonsterAnimation` |
+| Monster | `MonsterAnimation` | **추가**(2026-12-24) | 대기, 걷기, 사망 동작을 재생하고, 사망 동작이 끝나면 오브젝트를 끈다 | `Animator`, `NavMeshAgent` |
 | Test | `TestMonsterRespawner` | 수정 | 되살리기 전에 군집 안의 위치를 고른다 | `MonsterRegistry`, `Monster`, `MonsterCluster` |
 
 **의존 방향** (화살표는 "알고 있다"는 뜻)
@@ -318,6 +323,7 @@ MonsterMovement ──→ MonsterCluster ←── TestMonsterRespawner (테스�
 ```
 
 - `Monster`, `MonsterRegistry`, `MonsterCluster`는 이동을 모른다. 순환 의존은 없다.
+- **변경(2026-12-24, 애니메이션):** `Monster`가 `MonsterMovement`와 `MonsterAnimation`을 직접 호출하면서 `Monster`와 `MonsterMovement`는 서로를 안다. 같은 프리팹 안의 1:1 관계라 이벤트를 두지 않았다. `MonsterRegistry`와 `MonsterCluster`는 그대로다.
 - `MonsterMovement`는 `MonsterData`를, `TestMonsterRespawner`는 `Monster`를 직접 쓰기도 한다. 그림에서는 생략했다.
 
 **스크립트 외에 바뀌는 파일**
@@ -341,7 +347,7 @@ MonsterMovement ──→ MonsterCluster ←── TestMonsterRespawner (테스�
 | 3장 | 이동 후 첫 대기도 셈, 한도를 채우면 무조건 이동 | ADR-01 |
 | 3장 | 게임 시작 때 대기부터, 동시에 움직이지 않음 | ADR-01 |
 | 3장 | 이동 포기 시간이 지나면 멈추고 횟수 초기화 | ADR-01, ADR-04 |
-| 3장 | 피격되어도 그대로, 사망하면 즉시 사라짐 | ADR-01 |
+| 3장 | 피격되어도 그대로, 사망하면 즉시 멈추고 시체만 잠시 남음(2026-12-24 변경) | ADR-01 |
 | 4장 | 고정된 원, 하나의 군집에 소속, 몸 중심으로 판단 | ADR-02 |
 | 4장 | 군집끼리 겹치지 않는 간격 | ADR-06, ADR-07 |
 | 4장 | 잠깐 벗어남 허용, 다음 이동 때 복귀 | ADR-03 |
@@ -353,7 +359,7 @@ MonsterMovement ──→ MonsterCluster ←── TestMonsterRespawner (테스�
 | 5장 | 목적지를 찾지 못하면 대기, 횟수 초기화 | ADR-01, ADR-03 |
 | 6장 | 군집 영역은 에디터에서만 보임 | ADR-02 |
 | 6장 | 체력 UI가 따라다니고 똑바로 보임 | 공격 ADR-08 (이미 구현됨) |
-| 6장 | 지금 자세 그대로 움직임 | ADR-04 (`Animator`를 바꾸지 않음) |
+| 6장 | 걷기와 대기 동작을 재생함(2026-12-24 변경. 이전에는 지금 자세 그대로 움직임) | ADR-01 (`MonsterAnimation`) |
 | 7장 | 3개 군집 × 5마리, 화면 안, 받침대와 겹치지 않음 | ADR-07 |
 | 7장 | 군집 안 무작위 재등장, HP와 횟수 초기화, 겹침 회피 | ADR-07, ADR-01, 공격 ADR-04 |
 | 7장 | 재등장 자리를 찾지 못하면 죽은 자리에 나타남 | ADR-07 |
@@ -365,7 +371,7 @@ MonsterMovement ──→ MonsterCluster ←── TestMonsterRespawner (테스�
 | 확장 | 확인 결과 |
 | --- | --- |
 | 스폰, 의식 | 군집을 부모로 지정해 생성하고 명단에 등록하면 바로 배회한다 |
-| 걷기 애니메이션 | 에이전트의 현재 속도를 `Animator`에 넘길 수 있다 |
+| 걷기 애니메이션 | 에이전트의 현재 속도를 `Animator`에 넘길 수 있다. 이 방식으로 구현했다(2026-12-24, ADR-01) |
 | 맵 3종 | 필드마다 군집과 NavMesh를 따로 둘 수 있다. 전환할 때 교체하는 방법은 그때 정한다 |
 | 전환·보스전 중 멈춤 | `MonsterMovement`를 끄는 것만으로는 부족하다. 이미 출발한 에이전트의 경로도 지워야 한다 |
 

@@ -12,6 +12,7 @@ public class MonsterMovement : MonoBehaviour
     {
         Waiting,
         Moving,
+        Stopped,
     }
 
     private const int MaxDestinationAttempts = 20;
@@ -34,6 +35,9 @@ public class MonsterMovement : MonoBehaviour
 
     private void OnEnable()
     {
+        // 죽을 때 꺼 두었다. 새 자리로 옮겨진 뒤에 켜야 그 자리에서 시작한다.
+        _agent.enabled = true;
+
         // 다시 켜질 때 다른 군집으로 옮겨져 있을 수 있다.
         _cluster = GetComponentInParent<MonsterCluster>();
         _consecutiveWaits = 0;
@@ -60,10 +64,19 @@ public class MonsterMovement : MonoBehaviour
         {
             UpdateWaiting();
         }
-        else
+        else if (_state == State.Moving)
         {
             UpdateMoving();
         }
+    }
+
+    /// <summary>
+    /// 그 자리에 멈추고 다른 몬스터의 길도 막지 않는다. 다시 활성화될 때까지 움직이지 않는다.
+    /// </summary>
+    public void Stop()
+    {
+        _state = State.Stopped;
+        _agent.enabled = false;
     }
 
     private void UpdateWaiting()
