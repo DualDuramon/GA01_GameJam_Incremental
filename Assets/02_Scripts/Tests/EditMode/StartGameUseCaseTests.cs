@@ -87,7 +87,7 @@ public class StartGameUseCaseTests
 
     private PlayerData Start(DateTime utcNow)
     {
-        PlayerData data = _fakes.Create();
+        PlayerData data = _fakes.CreateLoaded();
         new StartGameUseCase(data).Execute(utcNow, Duration);
         return data;
     }

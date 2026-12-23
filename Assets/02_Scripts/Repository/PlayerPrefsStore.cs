@@ -7,22 +7,55 @@ using UnityEngine;
 /// </summary>
 public class PlayerPrefsStore : ISaveStore
 {
-    public const string CurrencyKey = "PlayerData.Currency";
-    public const string UpgradeKey = "PlayerData.Upgrade";
-    public const string ProgressKey = "PlayerData.Progress";
     public const string OptionKey = "Option";
 
     private const string BackupSuffix = ".Backup";
-
-    // 옵션은 게임 데이터가 아니므로 원본을 남기지 않는다.
-    private static readonly string[] GameDataKeys = { CurrencyKey, UpgradeKey, ProgressKey };
 
     private static readonly JsonSerializerSettings Settings = new()
     {
         DateTimeZoneHandling = DateTimeZoneHandling.Utc,
     };
 
+    // 옵션과 계정은 게임 데이터가 아니므로 원본을 남기지 않는다.
+    private readonly string[] _gameDataKeys;
+
     private bool _hasLoggedFailure;
+
+    public string CurrencyKey { get; }
+    public string UpgradeKey { get; }
+    public string ProgressKey { get; }
+
+    /// <summary>
+    /// 옵션과 계정에 쓴다. 게임 데이터의 키가 없다.
+    /// </summary>
+    public PlayerPrefsStore()
+    {
+        _gameDataKeys = Array.Empty<string>();
+    }
+
+    /// <summary>
+    /// 이 계정의 게임 데이터에 쓴다.
+    /// </summary>
+    public PlayerPrefsStore(string accountId)
+    {
+        CurrencyKey = $"PlayerData.{accountId}.Currency";
+        UpgradeKey = $"PlayerData.{accountId}.Upgrade";
+        ProgressKey = $"PlayerData.{accountId}.Progress";
+        _gameDataKeys = new[] { CurrencyKey, UpgradeKey, ProgressKey };
+    }
+
+    public bool HasKey(string key)
+    {
+        return PlayerPrefs.HasKey(key);
+    }
+
+    /// <summary>
+    /// 아직 기록하지 않은 값도 함께 사라진다.
+    /// </summary>
+    public void Delete(string key)
+    {
+        PlayerPrefs.DeleteKey(key);
+    }
 
     /// <summary>
     /// 값이 없거나 형식이 맞지 않으면 false를 돌려준다.
@@ -41,7 +74,8 @@ public class PlayerPrefsStore : ISaveStore
         catch (Exception exception)
         {
             // 손상된 값은 어떤 예외로 나타날지 정해져 있지 않다. 무엇이든 읽지 못한 것으로 본다.
-            Debug.LogWarning($"{key}: 저장된 값을 읽지 못했습니다. {exception.Message}");
+            // 메시지에는 저장된 비밀번호가 섞일 수 있어 예외의 종류만 남긴다.
+            Debug.LogWarning($"{key}: 저장된 값을 읽지 못했습니다. ({exception.GetType().Name})");
         }
 
         return value != null;
@@ -63,7 +97,7 @@ public class PlayerPrefsStore : ISaveStore
 
     public void BackUpOriginals()
     {
-        foreach (string key in GameDataKeys)
+        foreach (string key in _gameDataKeys)
         {
             if (PlayerPrefs.HasKey(key))
             {

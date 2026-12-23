@@ -2,7 +2,8 @@
     "name": "UseCase",
     "rootNamespace": "",
     "references": [
-        "Domain"
+        "Domain",
+        "UniTask"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

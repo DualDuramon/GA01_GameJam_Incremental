@@ -1,3 +1,4 @@
+using System;
 using NUnit.Framework;
 
 /// <summary>
@@ -46,6 +47,17 @@ public class PlayerDataTests
         Assert.That(data.Levels.Damage, Is.EqualTo(1));
         Assert.That(data.Progress.Stage, Is.EqualTo(1));
         Assert.That(_fakes.Store.BackUpCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void Load_ReadFails_ThrowsWithoutStartingFromBeginning()
+    {
+        _fakes.Currency.LoadException = new InvalidOperationException();
+        _fakes.Upgrade.CanLoad = false;
+
+        Assert.Throws<InvalidOperationException>(() => _fakes.CreateLoaded());
+        Assert.That(_fakes.Store.BackUpCount, Is.EqualTo(0));
+        Assert.That(_fakes.Store.CommitCount, Is.EqualTo(0));
     }
 
     [TestCase(false, true, true)]

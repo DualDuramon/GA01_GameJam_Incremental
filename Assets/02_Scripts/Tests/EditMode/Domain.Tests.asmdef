@@ -4,6 +4,7 @@
     "references": [
         "Domain",
         "UseCase",
+        "UniTask",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
