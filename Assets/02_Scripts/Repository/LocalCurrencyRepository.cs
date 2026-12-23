@@ -1,3 +1,6 @@
+using System.Threading;
+using Cysharp.Threading.Tasks;
+
 /// <summary>
 /// 재화를 이 기기에 저장한다.
 /// </summary>
@@ -10,18 +13,16 @@ public class LocalCurrencyRepository : ICurrencyRepository
         _store = store;
     }
 
-    public bool TryLoad(out Wallet wallet)
+    public UniTask<Wallet> LoadAsync(CancellationToken cancellationToken)
     {
-        wallet = null;
+        if (!_store.TryRead(_store.CurrencyKey, out CurrencySaveData data)
+            || !IsValid(data.Experience)
+            || !IsValid(data.Jam))
+        {
+            return UniTask.FromResult<Wallet>(null);
+        }
 
-        if (!_store.TryRead(PlayerPrefsStore.CurrencyKey, out CurrencySaveData data))
-            return false;
-
-        if (!IsValid(data.Experience) || !IsValid(data.Jam))
-            return false;
-
-        wallet = new Wallet(new Experience(data.Experience), data.Jam);
-        return true;
+        return UniTask.FromResult(new Wallet(new Experience(data.Experience), data.Jam));
     }
 
     public bool Save(Wallet wallet)
@@ -32,7 +33,7 @@ public class LocalCurrencyRepository : ICurrencyRepository
             Jam = wallet.Jam,
         };
 
-        return _store.Write(PlayerPrefsStore.CurrencyKey, data);
+        return _store.Write(_store.CurrencyKey, data);
     }
 
     private static bool IsValid(double amount)

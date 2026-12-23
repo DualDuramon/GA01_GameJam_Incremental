@@ -1,7 +1,7 @@
 using System;
 
 /// <summary>
-/// 저장된 데이터를 불러오고, 싸우다 꺼진 보스전과 너무 긴 회복을 정리한다.
+/// 게임을 시작할 때 싸우다 꺼진 보스전과 너무 긴 회복을 정리한다. 데이터는 이미 불러온 뒤여야 한다.
 /// </summary>
 public class StartGameUseCase
 {
@@ -14,8 +14,6 @@ public class StartGameUseCase
 
     public void Execute(DateTime utcNow, TimeSpan recoveryDuration)
     {
-        _playerData.Load();
-
         PlayerProgress progress = _playerData.Progress;
 
         // 시계를 뒤로 돌리면 남은 회복이 규칙보다 길어진다.

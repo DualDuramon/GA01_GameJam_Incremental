@@ -1,4 +1,6 @@
 using System;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 
 /// <summary>
 /// 저장 테스트가 함께 쓰는 가짜 저장소 묶음. 디스크 대신 메모리에 두고, 읽기와 쓰기의 실패를 흉내 낸다.
@@ -19,7 +21,7 @@ public sealed class PlayerDataFakes
     public PlayerData CreateLoaded()
     {
         PlayerData data = Create();
-        data.Load();
+        data.LoadAsync(CancellationToken.None).GetAwaiter().GetResult();
         return data;
     }
 
@@ -27,13 +29,16 @@ public sealed class PlayerDataFakes
     {
         public bool CanLoad = true;
         public bool CanSave = true;
+        public Exception LoadException;
         public double Experience;
         public double Jam;
 
-        public bool TryLoad(out Wallet wallet)
+        public UniTask<Wallet> LoadAsync(CancellationToken cancellationToken)
         {
-            wallet = CanLoad ? new Wallet(new Experience(Experience), Jam) : null;
-            return CanLoad;
+            if (LoadException != null)
+                return UniTask.FromException<Wallet>(LoadException);
+
+            return UniTask.FromResult(CanLoad ? new Wallet(new Experience(Experience), Jam) : null);
         }
 
         public bool Save(Wallet wallet)
@@ -58,21 +63,19 @@ public sealed class PlayerDataFakes
             return UpgradeSpecTests.CreateSpec();
         }
 
-        public bool TryLoadLevels(out UpgradeLevels levels)
+        public UniTask<UpgradeLevels> LoadLevelsAsync(CancellationToken cancellationToken)
         {
-            levels = null;
-
             if (!CanLoad)
-                return false;
+                return UniTask.FromResult<UpgradeLevels>(null);
 
-            levels = new UpgradeLevels();
+            var levels = new UpgradeLevels();
 
             for (int level = 1; level < DamageLevel; level++)
             {
                 levels.Increase(UpgradeType.Damage);
             }
 
-            return true;
+            return UniTask.FromResult(levels);
         }
 
         public bool SaveLevels(UpgradeLevels levels)
@@ -93,10 +96,10 @@ public sealed class PlayerDataFakes
         public DateTime RecoveryEndUtc;
         public bool IsInBossBattle;
 
-        public bool TryLoad(out PlayerProgress progress)
+        public UniTask<PlayerProgress> LoadAsync(CancellationToken cancellationToken)
         {
-            progress = CanLoad ? new PlayerProgress(Stage, RecoveryEndUtc, IsInBossBattle) : null;
-            return CanLoad;
+            return UniTask.FromResult(
+                CanLoad ? new PlayerProgress(Stage, RecoveryEndUtc, IsInBossBattle) : null);
         }
 
         public bool Save(PlayerProgress progress)

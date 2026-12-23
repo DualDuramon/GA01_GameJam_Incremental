@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 
 /// <summary>
 /// 서버가 생기기 전까지 쓰는 로컬 구현. 기획 데이터는 에셋에서 읽고, 레벨은 이 기기에 저장한다.
@@ -22,12 +24,10 @@ public class LocalUpgradeRepository : IUpgradeRepository
         return _specData.Spec;
     }
 
-    public bool TryLoadLevels(out UpgradeLevels levels)
+    public UniTask<UpgradeLevels> LoadLevelsAsync(CancellationToken cancellationToken)
     {
-        levels = null;
-
-        if (!_store.TryRead(PlayerPrefsStore.UpgradeKey, out UpgradeSaveData data) || data.Levels == null)
-            return false;
+        if (!_store.TryRead(_store.UpgradeKey, out UpgradeSaveData data) || data.Levels == null)
+            return UniTask.FromResult<UpgradeLevels>(null);
 
         var startLevels = new UpgradeLevels();
         var savedLevels = new Dictionary<UpgradeType, int>();
@@ -43,13 +43,12 @@ public class LocalUpgradeRepository : IUpgradeRepository
             bool isTooHigh = type == UpgradeType.MagicStage && level > LoadSpec().MagicStages.Length;
 
             if (isTooLow || isTooHigh)
-                return false;
+                return UniTask.FromResult<UpgradeLevels>(null);
 
             savedLevels.Add(type, level);
         }
 
-        levels = new UpgradeLevels(savedLevels);
-        return true;
+        return UniTask.FromResult(new UpgradeLevels(savedLevels));
     }
 
     public bool SaveLevels(UpgradeLevels levels)
@@ -61,6 +60,6 @@ public class LocalUpgradeRepository : IUpgradeRepository
             data.Levels.Add(type.ToString(), levels.GetLevel(type));
         }
 
-        return _store.Write(PlayerPrefsStore.UpgradeKey, data);
+        return _store.Write(_store.UpgradeKey, data);
     }
 }

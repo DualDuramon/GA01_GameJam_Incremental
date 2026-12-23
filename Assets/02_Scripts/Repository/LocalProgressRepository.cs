@@ -1,4 +1,6 @@
 using System;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 
 /// <summary>
 /// 진행을 이 기기에 저장한다. 마지막 저장 시각은 PC 시계로 찍는다.
@@ -12,15 +14,13 @@ public class LocalProgressRepository : IProgressRepository
         _store = store;
     }
 
-    public bool TryLoad(out PlayerProgress progress)
+    public UniTask<PlayerProgress> LoadAsync(CancellationToken cancellationToken)
     {
-        progress = null;
+        if (!_store.TryRead(_store.ProgressKey, out ProgressSaveData data) || data.Stage < 1)
+            return UniTask.FromResult<PlayerProgress>(null);
 
-        if (!_store.TryRead(PlayerPrefsStore.ProgressKey, out ProgressSaveData data) || data.Stage < 1)
-            return false;
-
-        progress = new PlayerProgress(data.Stage, data.RecoveryEndUtc, data.IsInBossBattle);
-        return true;
+        return UniTask.FromResult(
+            new PlayerProgress(data.Stage, data.RecoveryEndUtc, data.IsInBossBattle));
     }
 
     public bool Save(PlayerProgress progress)
@@ -33,6 +33,6 @@ public class LocalProgressRepository : IProgressRepository
             LastSavedUtc = DateTime.UtcNow,
         };
 
-        return _store.Write(PlayerPrefsStore.ProgressKey, data);
+        return _store.Write(_store.ProgressKey, data);
     }
 }

@@ -1,3 +1,6 @@
+using System.Threading;
+using Cysharp.Threading.Tasks;
+
 /// <summary>
 /// 플레이어의 재화, 강화, 진행을 묶어 불러오고 함께 저장한다. 언제 저장하는지는 모른다.
 /// </summary>
@@ -31,15 +34,18 @@ public class PlayerData
     }
 
     /// <summary>
-    /// 하나라도 읽지 못하면 원본을 남기고 모두 처음 상태로 시작한다. 한 번만 부른다.
+    /// 하나라도 없거나 손상되었으면 원본을 남기고 모두 처음 상태로 시작한다. 한 번만 부른다.
+    /// 저장소가 던진 예외는 그대로 던진다. 처음 상태로 시작하면 남아 있는 진행을 덮어쓰기 때문이다.
     /// </summary>
-    public void Load()
+    public async UniTask LoadAsync(CancellationToken cancellationToken)
     {
+        Wallet wallet = await _currencyRepository.LoadAsync(cancellationToken);
+        UpgradeLevels levels = await _upgradeRepository.LoadLevelsAsync(cancellationToken);
+        PlayerProgress progress = await _progressRepository.LoadAsync(cancellationToken);
+
         Spec = _upgradeRepository.LoadSpec();
 
-        if (_currencyRepository.TryLoad(out Wallet wallet)
-            && _upgradeRepository.TryLoadLevels(out UpgradeLevels levels)
-            && _progressRepository.TryLoad(out PlayerProgress progress))
+        if (wallet != null && levels != null && progress != null)
         {
             Wallet = wallet;
             Levels = levels;
