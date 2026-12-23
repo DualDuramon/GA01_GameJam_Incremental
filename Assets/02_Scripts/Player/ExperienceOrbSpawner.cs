@@ -29,6 +29,10 @@ public class ExperienceOrbSpawner : MonoBehaviour
     private OrbKind _medium;
     private OrbKind _large;
 
+    private int _flyingOrbCount;
+
+    public bool HasFlyingOrbs => _flyingOrbCount > 0;
+
     private Vector3 TargetPosition => _target.position + Vector3.up * _targetHeight;
 
     private void Awake()
@@ -46,6 +50,26 @@ public class ExperienceOrbSpawner : MonoBehaviour
     private void OnDisable()
     {
         _monsterRegistry.MonsterDied -= HandleMonsterDied;
+    }
+
+    /// <summary>
+    /// 날아가는 구슬을 모두 없애고 남은 경험치를 바로 지급한다. 도착 이펙트도 함께 사라진다.
+    /// </summary>
+    public void CollectFlyingOrbs()
+    {
+        // 꺼지는 구슬은 스스로 중단을 알려 지급된다(HandleInterrupted).
+        gameObject.SetActive(false);
+        gameObject.SetActive(true);
+    }
+
+    /// <summary>
+    /// 대상이 떨어뜨리는 구슬 값의 합계. 획득 배율을 곱하기 전 값이다.
+    /// </summary>
+    public Experience GetTotalValue(IExperienceDropper dropper)
+    {
+        return _small.Value.Multiply(dropper.SmallOrbCount)
+            .Add(_medium.Value.Multiply(dropper.MediumOrbCount))
+            .Add(_large.Value.Multiply(dropper.LargeOrbCount));
     }
 
     private OrbKind CreateKind(ExperienceOrbData.OrbDefinition definition, int capacity, int maxSize)
@@ -68,8 +92,10 @@ public class ExperienceOrbSpawner : MonoBehaviour
         // 구슬마다 람다를 새로 만들지 않도록 종류마다 한 번만 만든다.
         return new OrbKind(
             pool,
+            value,
             orb =>
             {
+                _flyingOrbCount--;
                 CurrencyManager.Instance.GainExperience(value);
                 PlayArrivalEffect();
                 pool.Release(orb);
@@ -77,13 +103,16 @@ public class ExperienceOrbSpawner : MonoBehaviour
             orb => HandleInterrupted(orb, value));
     }
 
-    private void HandleMonsterDied(Monster monster)
+    private void HandleMonsterDied(IDamageable monster)
     {
-        Vector3 center = monster.transform.position + Vector3.up * _startHeight;
+        if (monster is not IExperienceDropper dropper)
+            return;
 
-        Launch(_small, monster.Data.SmallOrbCount, center);
-        Launch(_medium, monster.Data.MediumOrbCount, center);
-        Launch(_large, monster.Data.LargeOrbCount, center);
+        Vector3 center = monster.Position + Vector3.up * _startHeight;
+
+        Launch(_small, dropper.SmallOrbCount, center);
+        Launch(_medium, dropper.MediumOrbCount, center);
+        Launch(_large, dropper.LargeOrbCount, center);
     }
 
     private void Launch(OrbKind kind, int count, Vector3 center)
@@ -91,6 +120,7 @@ public class ExperienceOrbSpawner : MonoBehaviour
         for (int i = 0; i < count; i++)
         {
             Vector2 offset = Random.insideUnitCircle * _startScatterRadius;
+            _flyingOrbCount++;
 
             kind.Pool.Get().Play(
                 center + new Vector3(offset.x, 0f, offset.y),
@@ -103,6 +133,8 @@ public class ExperienceOrbSpawner : MonoBehaviour
 
     private void HandleInterrupted(ExperienceOrb orb, Experience value)
     {
+        _flyingOrbCount--;
+
         // 앱이 끝날 때는 이미 파괴되었을 수 있다.
         if (CurrencyManager.Instance != null)
         {
@@ -130,15 +162,18 @@ public class ExperienceOrbSpawner : MonoBehaviour
     private sealed class OrbKind
     {
         public readonly ObjectPool<ExperienceOrb> Pool;
+        public readonly Experience Value;
         public readonly Action<ExperienceOrb> OnArrived;
         public readonly Action<ExperienceOrb> OnInterrupted;
 
         public OrbKind(
             ObjectPool<ExperienceOrb> pool,
+            Experience value,
             Action<ExperienceOrb> onArrived,
             Action<ExperienceOrb> onInterrupted)
         {
             Pool = pool;
+            Value = value;
             OnArrived = onArrived;
             OnInterrupted = onInterrupted;
         }

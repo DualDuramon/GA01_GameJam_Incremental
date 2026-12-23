@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -17,6 +18,8 @@ public class PlayerNormalAttack : MonoBehaviour
     [SerializeField] private Meteor[] _meteorPrefabs;
     [SerializeField] private MonsterRegistry _monsterRegistry;
 
+    private readonly List<Meteor> _fallingMeteors = new();
+
     private float _nextFireTime;
 
     // 마지막 발사의 재발사 시간. 대기 중에 강화를 사도 진행도가 뒤로 줄지 않게 한다.
@@ -28,6 +31,27 @@ public class PlayerNormalAttack : MonoBehaviour
         {
             TryFire(aimPoint);
         }
+    }
+
+    /// <summary>
+    /// 잠그면 조준 원을 숨기고, 떨어지던 마법을 피해 없이 없앤다.
+    /// </summary>
+    public void SetLocked(bool isLocked)
+    {
+        enabled = !isLocked;
+
+        if (!isLocked)
+            return;
+
+        _aimCircle.Hide();
+        RemoveLandedMeteors();
+
+        foreach (Meteor meteor in _fallingMeteors)
+        {
+            meteor.Cancel();
+        }
+
+        _fallingMeteors.Clear();
     }
 
     private bool TryUpdateAim(out Vector3 aimPoint)
@@ -95,5 +119,14 @@ public class PlayerNormalAttack : MonoBehaviour
         int prefabIndex = Mathf.Min(_upgrade.MagicStage, _meteorPrefabs.Length) - 1;
         Meteor meteor = Instantiate(_meteorPrefabs[prefabIndex]);
         meteor.Launch(launchData);
+
+        RemoveLandedMeteors();
+        _fallingMeteors.Add(meteor);
+    }
+
+    // 착탄한 마법은 남은 불티가 꺼진 뒤 스스로 파괴되므로 더 기억하지 않는다.
+    private void RemoveLandedMeteors()
+    {
+        _fallingMeteors.RemoveAll(meteor => meteor == null || meteor.HasLanded);
     }
 }

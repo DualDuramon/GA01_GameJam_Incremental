@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 
@@ -51,5 +52,26 @@ public class WalletTests
         Assert.That(_wallet.TrySpend(new Experience(10d)), Is.False);
         Assert.That(_wallet.Experience.Amount, Is.EqualTo(9.8));
         Assert.That(_notified, Is.EqualTo(new[] { 9.8 }));
+    }
+
+    [Test]
+    public void GainJam_AddsAmount_AndNotifiesOnlyJam()
+    {
+        var jamNotified = new List<double>();
+        _wallet.JamChanged += jam => jamNotified.Add(jam);
+
+        _wallet.GainJam(5d);
+        _wallet.GainJam(5d);
+
+        Assert.That(_wallet.Jam, Is.EqualTo(10d));
+        Assert.That(jamNotified, Is.EqualTo(new[] { 5d, 10d }));
+        Assert.That(_notified, Is.Empty);
+    }
+
+    [Test]
+    public void GainJam_Negative_Throws()
+    {
+        Assert.That(() => _wallet.GainJam(-1d), Throws.TypeOf<ArgumentOutOfRangeException>());
+        Assert.That(_wallet.Jam, Is.EqualTo(0d));
     }
 }

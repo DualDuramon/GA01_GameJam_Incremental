@@ -6,13 +6,24 @@ using System;
 public class Wallet
 {
     public event Action<Experience> ExperienceChanged;
+    public event Action<double> JamChanged;
 
     public Experience Experience { get; private set; }
+    public double Jam { get; private set; }
 
     public void Gain(Experience amount)
     {
         Experience = Experience.Add(amount);
         ExperienceChanged?.Invoke(Experience);
+    }
+
+    public void GainJam(double amount)
+    {
+        if (amount < 0d || double.IsNaN(amount) || double.IsInfinity(amount))
+            throw new ArgumentOutOfRangeException(nameof(amount), amount, "Jam은 0 이상의 유한한 값이어야 한다.");
+
+        Jam += amount;
+        JamChanged?.Invoke(Jam);
     }
 
     /// <summary>

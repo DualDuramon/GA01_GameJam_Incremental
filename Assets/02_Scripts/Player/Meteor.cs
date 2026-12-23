@@ -48,9 +48,22 @@ public class Meteor : MonoBehaviour
     [SerializeField] private float _explosionLifetime = 1.5f;
     [SerializeField] private float _destroyDelayAfterImpact = 2.2f;
 
+    private bool _isCancelled;
+
+    public bool HasLanded { get; private set; }
+
     public void Launch(in MeteorLaunchData data)
     {
         FallAsync(data).Forget();
+    }
+
+    /// <summary>
+    /// 피해 없이 없앤다. 파괴는 프레임 끝에 처리되므로, 그 전에 착탄해도 피해를 주지 않도록 표시해 둔다.
+    /// </summary>
+    public void Cancel()
+    {
+        _isCancelled = true;
+        Destroy(gameObject);
     }
 
     private async UniTaskVoid FallAsync(MeteorLaunchData data)
@@ -68,6 +81,10 @@ public class Meteor : MonoBehaviour
             .SetEase(_fallEase)
             .ToUniTask(TweenCancelBehaviour.KillAndCancelAwait, destroyCancellationToken);
 
+        if (_isCancelled)
+            return;
+
+        HasLanded = true;
         data.Registry.ApplyCircleDamage(data.ImpactPoint, data.Radius, data.Damage);
 
         GameObject explosion = Instantiate(_explosionPrefab, data.ImpactPoint, Quaternion.identity);
