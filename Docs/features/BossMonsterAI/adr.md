@@ -120,13 +120,20 @@
 
 **결정**
 
-- `GameScene`에 묶음 두 개를 두고 하나만 켠다.
+- `GameScene`에 필드 묶음 세 개를 두고 하나만 켠다. 보스전 전환은 `NormalField`와 `SnowField` 사이에서만 일어난다.
 
 ```txt
 Ground            항상 켬: 콜라이더, NavMeshSurface만 남긴다
-NormalField       보이는 회색 바닥, TestMonsters
-SnowField [끔]     보이는 눈 바닥, 가장자리 장식, BossArena, 보스
+NormalField       Map_Grassland(프리팹), TestMonsters
+SnowField [끔]     Map_Snowfield(프리팹), BossArena, 보스
+DesertField [끔]   Map_Desert(프리팹), TestMonsters
 ```
+
+- **변경(2026-12-23, 맵 제작):** 임시 바닥을 맵 프리팹으로 바꿨다. `Assets/03_Prefabs/Environment/`의 `Map_Grassland`와 `Map_Snowfield`에 지형, 장식, 절벽이 들어 있다. 해골, 보스, `BossArena`는 씬에 남긴다.
+- 절벽은 맵마다 따로 두고 필드와 함께 바꾼다. 설산의 절벽을 초원보다 수직에 가깝게 만들었기 때문이다. 마법사 자리의 높이는 두 절벽이 거의 같아(7.047, 7.050) 마법사를 옮기지 않는다.
+- NavMesh는 `Ground`에 하나만 있고 초원에 맞춰 구워져 있다. 보스는 NavMesh를 쓰지 않으므로 보스전에는 영향이 없다.
+- **변경(2026-12-23, 사막 추가):** 같은 폴더의 `Map_Desert`를 `DesertField`에 넣고 꺼 두었다. `TestMonsters`에는 군집 12개와 해골 150마리가 있다. 보스와 `BossArena`는 없다. `BossBattleManager`는 `NormalField`와 `SnowField`만 켜고 끈다. 사막을 켜는 필드 전환 기능은 아직 없고 나중에 구현한다.
+- **변경(2026-12-23, NavMesh 공유):** 맵마다 굽지 않고, 초원 기준 NavMesh 하나를 모든 맵이 함께 쓴다(사용자 결정). 해골이 배치되는 구역이 맵마다 비슷하기 때문이다. 이 NavMesh가 사막 군집을 덮는 비율은 12곳 중 11곳이 99.6% 이상, 한 곳이 82%다. 자세한 값은 [사막 맵 문서](../../maps/desert/map.md) 5절에 있다.
 
 - 들어갈 때: `NormalField`를 끄고 명단을 `Clear`한 뒤 `SnowField`를 켠다. 돌아올 때는 반대로 한다.
 - 매니저는 테스트 스크립트를 모른다. `TestMonsterRespawner`가 꺼질 때 부활 대기를 모두 취소하고, 다시 켜지면 모든 해골을 HP가 가득 찬 상태로 자기 군집 안에 다시 놓고 등록한다.
@@ -146,7 +153,8 @@ SnowField [끔]     보이는 눈 바닥, 가장자리 장식, BossArena, 보스
 
 - 좋아지는 점: 불러오는 시간이 없고 인스펙터 연결이 유지된다. 정식 스폰이 생기면 테스트 스크립트만 바꾼다.
 - 감수할 점: 씬 파일이 커지고, 꺼진 맵도 메모리를 차지한다.
-- 다시 검토할 조건: 맵이 여러 개로 늘거나 WebGL 메모리가 부족할 때.
+- 감수할 점: 사막에서는 초원의 바위와 절벽이 있던 자리에서 해골이 떠 보일 수 있다(군집 면적의 0.7%, 최고 높이 0.96).
+- 다시 검토할 조건: 맵이 여러 개로 늘거나 WebGL 메모리가 부족할 때. 설산을 일반 필드로도 쓸 때는 NavMesh를 따로 굽지 않고, 설산 군집이 초원 기준 NavMesh와 맞는지 먼저 잰다(**미확인**).
 
 ---
 
