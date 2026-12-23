@@ -10,9 +10,11 @@ public class PlayerPrefsStore : ISaveStore
     public const string CurrencyKey = "PlayerData.Currency";
     public const string UpgradeKey = "PlayerData.Upgrade";
     public const string ProgressKey = "PlayerData.Progress";
+    public const string OptionKey = "Option";
 
     private const string BackupSuffix = ".Backup";
 
+    // 옵션은 게임 데이터가 아니므로 원본을 남기지 않는다.
     private static readonly string[] GameDataKeys = { CurrencyKey, UpgradeKey, ProgressKey };
 
     private static readonly JsonSerializerSettings Settings = new()
