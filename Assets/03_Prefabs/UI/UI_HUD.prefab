@@ -405,6 +405,7 @@ GameObject:
   - component: {fileID: 8745060891124612269}
   - component: {fileID: 2690195304544478227}
   - component: {fileID: 5987596952507689134}
+  - component: {fileID: 2866052147192494421}
   m_Layer: 5
   m_Name: SpawnGauge
   m_TagString: Untagged
@@ -471,6 +472,23 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 2.451613
+--- !u!114 &2866052147192494421
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 339597493700140516}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86adf57c32540f541890b814b3faf42d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_SpawnGauge
+  _monsterSpawner: {fileID: 0}
+  _fieldData: {fileID: 11400000, guid: 582f076389f28b24fb4c8f43fe1a35c3, type: 2}
+  _text: {fileID: 7580643452913976888}
+  _fill: {fileID: 1816722083919154895}
+  _fillMask: {fileID: 6211338452198879961}
 --- !u!1 &526547605118126093
 GameObject:
   m_ObjectHideFlags: 0
@@ -1354,6 +1372,7 @@ GameObject:
   - component: {fileID: 760358310871516448}
   - component: {fileID: 7138990829625743146}
   - component: {fileID: 458995144558068232}
+  - component: {fileID: 4161584165542849902}
   m_Layer: 5
   m_Name: Subtitle
   m_TagString: Untagged
@@ -1480,6 +1499,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &4161584165542849902
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2339001291186170822}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9114d4fbfe4e584596399ff8f629e4c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_FieldName
+  _fieldManager: {fileID: 0}
+  _text: {fileID: 458995144558068232}
 --- !u!1 &2511559764137450984
 GameObject:
   m_ObjectHideFlags: 0

@@ -13,3 +13,6 @@ MonoBehaviour:
   m_Name: FieldData
   m_EditorClassIdentifier: Assembly-CSharp::FieldData
   _monsterLimit: 160
+  _startMonsterCount: 150
+  _spawnInterval: 20
+  _spawnCount: 5

@@ -16,15 +16,9 @@ public class MonsterRegistry : MonoBehaviour
 
     public int AliveCount => _monsters.Count;
 
-    private void Awake()
-    {
-        // 씬에 놓인 몬스터는 시작할 때 등록한다. 나중에 생성하는 몬스터는 생성한 쪽이 등록한다.
-        foreach (Monster monster in FindObjectsByType<Monster>(FindObjectsSortMode.None))
-        {
-            Register(monster);
-        }
-    }
-
+    /// <summary>
+    /// 몬스터를 나타나게 한 쪽이 등록한다.
+    /// </summary>
     public void Register(IDamageable monster)
     {
         if (_monsters.Contains(monster))

@@ -34,15 +34,15 @@ public class MonsterMovement : MonoBehaviour
 
     private void OnEnable()
     {
+        // 다시 켜질 때 다른 군집으로 옮겨져 있을 수 있다.
+        _cluster = GetComponentInParent<MonsterCluster>();
         _consecutiveWaits = 0;
         StartWaiting();
     }
 
     private void Start()
     {
-        // 활성화 도중에는 부모를 바꿀 수 없는 경우가 있어 Start에서 한 번만 확인한다.
-        _cluster = GetComponentInParent<MonsterCluster>();
-
+        // 활성화 도중에는 부모를 바꿀 수 없는 경우가 있어 임시 군집은 Start에서 만든다.
         if (_cluster == null)
         {
             Debug.LogWarning($"{name}: 소속된 군집이 없어 현재 위치에 임시 군집을 만든다.", this);
