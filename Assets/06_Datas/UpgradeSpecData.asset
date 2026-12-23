@@ -35,25 +35,25 @@ MonoBehaviour:
     - Name: "3\uBC1C \uB9E4\uC9C1\uBBF8\uC0AC\uC77C"
       BaseDamage: 6
       Radius: 4.2
-      Cooldown: 0.6
+      Cooldown: 0.9
       FallDuration: 0.5
       Cost: 1500
     - Name: "3\uBC1C \uB9E4\uC9C1\uBBF8\uC0AC\uC77C"
       BaseDamage: 6
-      Radius: 4.2
-      Cooldown: 0.4
+      Radius: 5.2
+      Cooldown: 0.9
       FallDuration: 0.5
       Cost: 5000
     - Name: "3\uBC1C \uB9E4\uC9C1\uBBF8\uC0AC\uC77C"
       BaseDamage: 6
       Radius: 5.2
-      Cooldown: 0.4
+      Cooldown: 0.7
       FallDuration: 0.5
       Cost: 15000
     - Name: "\uBA54\uD14C\uC624"
       BaseDamage: 14
       Radius: 5.8
-      Cooldown: 0.4
+      Cooldown: 0.8
       FallDuration: 0.5
       Cost: 40000
     Damage:
