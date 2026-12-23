@@ -34,6 +34,6 @@ public class ProgressManager : MonoBehaviour
 
     public void LoseBossBattle(TimeSpan recoveryDuration)
     {
-        _bossBattleUseCase.Lose(DateTime.UtcNow, recoveryDuration);
+        _bossBattleUseCase.Lose(PlayerDataManager.Instance.UtcNow, recoveryDuration);
     }
 }

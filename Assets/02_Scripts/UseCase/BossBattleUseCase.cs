@@ -1,7 +1,7 @@
 using System;
 
 /// <summary>
-/// 보스전의 시작, 승리, 패배를 진행 상황에 반영하고 그때마다 바로 저장한다.
+/// 보스전의 시작, 승리, 패배를 진행 상황에 반영하고 그때마다 바로 저장을 요청한다.
 /// </summary>
 public class BossBattleUseCase
 {
@@ -15,7 +15,7 @@ public class BossBattleUseCase
     public void Begin()
     {
         _playerData.Progress.SetInBossBattle(true);
-        _playerData.Save();
+        _playerData.RequestSave(SaveTiming.Immediate);
     }
 
     /// <summary>
@@ -27,13 +27,13 @@ public class BossBattleUseCase
         _playerData.Progress.AdvanceStage();
         _playerData.Wallet.SetPendingExperience(experience);
         _playerData.Wallet.GainJam(jam);
-        _playerData.Save();
+        _playerData.RequestSave(SaveTiming.Immediate);
     }
 
     public void Lose(DateTime utcNow, TimeSpan recoveryDuration)
     {
         _playerData.Progress.SetInBossBattle(false);
         _playerData.Progress.StartRecovery(utcNow, recoveryDuration);
-        _playerData.Save();
+        _playerData.RequestSave(SaveTiming.Immediate);
     }
 }

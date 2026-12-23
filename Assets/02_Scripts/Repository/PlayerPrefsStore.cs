@@ -1,4 +1,6 @@
 using System;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using Newtonsoft.Json;
 using UnityEngine;
 
@@ -16,7 +18,7 @@ public class PlayerPrefsStore : ISaveStore
         DateTimeZoneHandling = DateTimeZoneHandling.Utc,
     };
 
-    // 옵션과 계정은 게임 데이터가 아니므로 원본을 남기지 않는다.
+    // 옵션은 게임 데이터가 아니므로 원본을 남기지 않는다.
     private readonly string[] _gameDataKeys;
 
     private bool _hasLoggedFailure;
@@ -26,7 +28,7 @@ public class PlayerPrefsStore : ISaveStore
     public string ProgressKey { get; }
 
     /// <summary>
-    /// 옵션과 계정에 쓴다. 게임 데이터의 키가 없다.
+    /// 옵션에 쓴다. 게임 데이터의 키가 없다.
     /// </summary>
     public PlayerPrefsStore()
     {
@@ -42,19 +44,6 @@ public class PlayerPrefsStore : ISaveStore
         UpgradeKey = $"PlayerData.{accountId}.Upgrade";
         ProgressKey = $"PlayerData.{accountId}.Progress";
         _gameDataKeys = new[] { CurrencyKey, UpgradeKey, ProgressKey };
-    }
-
-    public bool HasKey(string key)
-    {
-        return PlayerPrefs.HasKey(key);
-    }
-
-    /// <summary>
-    /// 아직 기록하지 않은 값도 함께 사라진다.
-    /// </summary>
-    public void Delete(string key)
-    {
-        PlayerPrefs.DeleteKey(key);
     }
 
     /// <summary>
@@ -74,7 +63,6 @@ public class PlayerPrefsStore : ISaveStore
         catch (Exception exception)
         {
             // 손상된 값은 어떤 예외로 나타날지 정해져 있지 않다. 무엇이든 읽지 못한 것으로 본다.
-            // 메시지에는 저장된 비밀번호가 섞일 수 있어 예외의 종류만 남긴다.
             Debug.LogWarning($"{key}: 저장된 값을 읽지 못했습니다. ({exception.GetType().Name})");
         }
 
@@ -88,6 +76,16 @@ public class PlayerPrefsStore : ISaveStore
     {
         string json = JsonConvert.SerializeObject(value, Settings);
         return Try(() => PlayerPrefs.SetString(key, json));
+    }
+
+    public UniTask FetchAsync(CancellationToken cancellationToken)
+    {
+        return UniTask.CompletedTask;
+    }
+
+    public UniTask<SaveResult> CommitAsync(CancellationToken cancellationToken)
+    {
+        return UniTask.FromResult(Commit() ? SaveResult.Saved : SaveResult.Failed);
     }
 
     public bool Commit()
@@ -117,7 +115,7 @@ public class PlayerPrefsStore : ISaveStore
         }
         catch (PlayerPrefsException exception)
         {
-            // 실패하면 1초마다 다시 저장하므로 한 번만 알린다.
+            // 실패하면 계속 다시 저장하므로 한 번만 알린다.
             if (!_hasLoggedFailure)
             {
                 _hasLoggedFailure = true;

@@ -8,16 +8,17 @@ public class PurchaseUpgradeUseCaseTests
     private UpgradeLevels _levels;
     private Wallet _wallet;
     private PlayerDataFakes _fakes;
+    private PlayerData _data;
     private PurchaseUpgradeUseCase _useCase;
 
     [SetUp]
     public void SetUp()
     {
         _fakes = new PlayerDataFakes();
-        PlayerData data = _fakes.CreateLoaded();
-        _levels = data.Levels;
-        _wallet = data.Wallet;
-        _useCase = new PurchaseUpgradeUseCase(data.Spec, data);
+        _data = _fakes.CreateSaved();
+        _levels = _data.Levels;
+        _wallet = _data.Wallet;
+        _useCase = new PurchaseUpgradeUseCase(_data.Spec, _data);
     }
 
     [TestCase(UpgradeType.MagicStage, 150d)]
@@ -33,7 +34,7 @@ public class PurchaseUpgradeUseCaseTests
             type == UpgradeType.MagicStage ? 2 : 1,
             type == UpgradeType.Damage ? 2 : 1,
             type == UpgradeType.SpellBook ? 2 : 1);
-        Assert.That(_fakes.Store.CommitCount, Is.EqualTo(1));
+        Assert.That(_fakes.GetRequestedTiming(_data), Is.EqualTo(SaveTiming.Batched));
     }
 
     [TestCase(UpgradeType.MagicStage, 149.9)]
@@ -46,7 +47,7 @@ public class PurchaseUpgradeUseCaseTests
         Assert.That(_useCase.Execute(type), Is.False);
         Assert.That(_wallet.Experience.Amount, Is.EqualTo(held));
         AssertLevels(1, 1, 1);
-        Assert.That(_fakes.Store.CommitCount, Is.EqualTo(0));
+        Assert.That(_fakes.GetRequestedTiming(_data), Is.Null);
     }
 
     [Test]
@@ -75,7 +76,7 @@ public class PurchaseUpgradeUseCaseTests
         Assert.That(_useCase.Execute(UpgradeType.MagicStage), Is.False);
         Assert.That(_wallet.Experience.Amount, Is.EqualTo(1000000d));
         AssertLevels(7, 1, 1);
-        Assert.That(_fakes.Store.CommitCount, Is.EqualTo(6));
+        Assert.That(_fakes.GetRequestedTiming(_data), Is.EqualTo(SaveTiming.Batched));
     }
 
     [TestCase(UpgradeType.Archer)]
@@ -87,7 +88,7 @@ public class PurchaseUpgradeUseCaseTests
         Assert.That(_useCase.Execute(type), Is.False);
         Assert.That(_wallet.Experience.Amount, Is.EqualTo(1000000d));
         Assert.That(_levels.GetLevel(type), Is.EqualTo(0));
-        Assert.That(_fakes.Store.CommitCount, Is.EqualTo(0));
+        Assert.That(_fakes.GetRequestedTiming(_data), Is.Null);
     }
 
     [TestCase(UpgradeType.Archer, 150d)]
@@ -109,6 +110,7 @@ public class PurchaseUpgradeUseCaseTests
         _wallet.Gain(new Experience(15d));
 
         Assert.That(_useCase.Execute(UpgradeType.Damage), Is.True);
+        _fakes.Save(_data);
         Assert.That(_fakes.Currency.Experience, Is.EqualTo(5d));
         Assert.That(_fakes.Upgrade.DamageLevel, Is.EqualTo(2));
     }

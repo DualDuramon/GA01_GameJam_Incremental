@@ -10,16 +10,17 @@ public class UnlockCompanionUseCaseTests
     private Wallet _wallet;
     private List<double> _notifiedJam;
     private PlayerDataFakes _fakes;
+    private PlayerData _data;
     private UnlockCompanionUseCase _useCase;
 
     [SetUp]
     public void SetUp()
     {
         _fakes = new PlayerDataFakes();
-        PlayerData data = _fakes.CreateLoaded();
-        _levels = data.Levels;
-        _wallet = data.Wallet;
-        _useCase = new UnlockCompanionUseCase(data.Spec, data);
+        _data = _fakes.CreateSaved();
+        _levels = _data.Levels;
+        _wallet = _data.Wallet;
+        _useCase = new UnlockCompanionUseCase(_data.Spec, _data);
         _notifiedJam = new List<double>();
     }
 
@@ -41,7 +42,7 @@ public class UnlockCompanionUseCaseTests
         Assert.That(_levels.GetLevel(other), Is.EqualTo(0));
         Assert.That(_wallet.Jam, Is.EqualTo(0d));
         Assert.That(_notifiedJam, Is.EqualTo(new[] { 0d }));
-        Assert.That(_fakes.Store.CommitCount, Is.EqualTo(1));
+        Assert.That(_fakes.GetRequestedTiming(_data), Is.EqualTo(SaveTiming.Batched));
     }
 
     [TestCase(UpgradeType.Archer, 0d)]
@@ -52,7 +53,7 @@ public class UnlockCompanionUseCaseTests
         GainJam(held);
 
         Assert.That(_useCase.Execute(type), Is.False);
-        AssertUnchanged(type, 0, held, 0);
+        AssertUnchanged(type, 0, held);
     }
 
     [Test]
@@ -60,10 +61,11 @@ public class UnlockCompanionUseCaseTests
     {
         GainJam(20d);
         Assert.That(_useCase.Execute(UpgradeType.Archer), Is.True);
+        _fakes.Save(_data);
         _notifiedJam.Clear();
 
         Assert.That(_useCase.Execute(UpgradeType.Archer), Is.False);
-        AssertUnchanged(UpgradeType.Archer, 1, 15d, 1);
+        AssertUnchanged(UpgradeType.Archer, 1, 15d);
     }
 
     [TestCase(UpgradeType.MagicStage)]
@@ -74,7 +76,7 @@ public class UnlockCompanionUseCaseTests
         GainJam(100d);
 
         Assert.That(_useCase.Execute(type), Is.False);
-        AssertUnchanged(type, 1, 100d, 0);
+        AssertUnchanged(type, 1, 100d);
     }
 
     private void GainJam(double amount)
@@ -83,11 +85,11 @@ public class UnlockCompanionUseCaseTests
         _wallet.JamChanged += jam => _notifiedJam.Add(jam);
     }
 
-    private void AssertUnchanged(UpgradeType type, int level, double jam, int saveCount)
+    private void AssertUnchanged(UpgradeType type, int level, double jam)
     {
         Assert.That(_levels.GetLevel(type), Is.EqualTo(level));
         Assert.That(_wallet.Jam, Is.EqualTo(jam));
         Assert.That(_notifiedJam, Is.Empty);
-        Assert.That(_fakes.Store.CommitCount, Is.EqualTo(saveCount));
+        Assert.That(_fakes.GetRequestedTiming(_data), Is.Null);
     }
 }

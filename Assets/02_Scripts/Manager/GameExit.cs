@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 /// <summary>
@@ -12,30 +13,50 @@ public class GameExit : MonoBehaviour
     [SerializeField] private BossBattleManager _bossBattleManager;
     [SerializeField] private SceneFader _sceneFader;
 
-    public void ReturnToTitle()
+    /// <summary>
+    /// 저장했을 때만 이동한다.
+    /// </summary>
+    public async UniTask<SaveResult> ReturnToTitleAsync()
     {
-        SaveBeforeLeaving();
-        _sceneFader.LoadScene(LoginSceneName);
+        SaveResult result = await SaveBeforeLeavingAsync();
+
+        if (result == SaveResult.Saved)
+        {
+            LeaveWithoutSaving();
+        }
+
+        return result;
     }
 
     /// <summary>
-    /// PC 빌드에서는 게임을 끝낸다. 웹과 에디터에서는 끝낼 수 없으므로 저장 성공 여부만 돌려준다.
+    /// PC 빌드에서는 저장했을 때 게임을 끝낸다. 웹과 에디터에서는 끝낼 수 없으므로 결과만 돌려준다.
     /// </summary>
-    public bool Quit()
+    public async UniTask<SaveResult> QuitAsync()
     {
-        bool isSaved = SaveBeforeLeaving();
+        SaveResult result = await SaveBeforeLeavingAsync();
 
 #if UNITY_STANDALONE && !UNITY_EDITOR
-        Application.Quit();
+        if (result == SaveResult.Saved)
+        {
+            Application.Quit();
+        }
 #endif
 
-        return isSaved;
+        return result;
     }
 
-    private bool SaveBeforeLeaving()
+    /// <summary>
+    /// 이미 저장했거나 저장할 수 없을 때 로그인 화면으로 간다. 저장하지 못한 진행은 잃는다.
+    /// </summary>
+    public void LeaveWithoutSaving()
+    {
+        _sceneFader.LoadScene(LoginSceneName);
+    }
+
+    private UniTask<SaveResult> SaveBeforeLeavingAsync()
     {
         _orbSpawner.CollectFlyingOrbs();
         _bossBattleManager.Forfeit();
-        return PlayerDataManager.Instance.Data.Save();
+        return PlayerDataManager.Instance.SaveBeforeLeavingAsync();
     }
 }

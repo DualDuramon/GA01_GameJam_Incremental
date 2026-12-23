@@ -2,7 +2,7 @@ using System;
 using NUnit.Framework;
 
 /// <summary>
-/// 다시 시작할 때 싸우다 꺼진 보스전과 너무 긴 회복이 정리되고 바로 저장되는지 확인한다.
+/// 다시 시작할 때 싸우다 꺼진 보스전과 너무 긴 회복이 정리되고 바로 저장을 요청하는지 확인한다.
 /// </summary>
 public class StartGameUseCaseTests
 {
@@ -10,6 +10,7 @@ public class StartGameUseCaseTests
     private static readonly TimeSpan Duration = TimeSpan.FromSeconds(60);
 
     private PlayerDataFakes _fakes;
+    private SaveTiming? _requestedTiming;
 
     [SetUp]
     public void SetUp()
@@ -28,7 +29,7 @@ public class StartGameUseCaseTests
         Assert.That(data.Progress.GetRecoveryRemaining(Now), Is.EqualTo(Duration));
         Assert.That(_fakes.Progress.IsInBossBattle, Is.False);
         Assert.That(_fakes.Progress.RecoveryEndUtc, Is.EqualTo(Now + Duration));
-        Assert.That(_fakes.Store.CommitCount, Is.EqualTo(1));
+        Assert.That(_requestedTiming, Is.EqualTo(SaveTiming.Immediate));
     }
 
     [Test]
@@ -38,11 +39,11 @@ public class StartGameUseCaseTests
         Start(Now);
 
         PlayerData data = Start(Now.AddSeconds(20));
+        Assert.That(_requestedTiming, Is.Null);
 
         Assert.That(
             data.Progress.GetRecoveryRemaining(Now.AddSeconds(20)),
             Is.EqualTo(TimeSpan.FromSeconds(40)));
-        Assert.That(_fakes.Store.CommitCount, Is.EqualTo(1));
     }
 
     [Test]
@@ -54,7 +55,7 @@ public class StartGameUseCaseTests
 
         Assert.That(data.Progress.GetRecoveryRemaining(Now), Is.EqualTo(Duration));
         Assert.That(_fakes.Progress.RecoveryEndUtc, Is.EqualTo(Now + Duration));
-        Assert.That(_fakes.Store.CommitCount, Is.EqualTo(1));
+        Assert.That(_requestedTiming, Is.EqualTo(SaveTiming.Immediate));
     }
 
     [TestCase(-10)]
@@ -69,7 +70,7 @@ public class StartGameUseCaseTests
         Assert.That(
             data.Progress.GetRecoveryRemaining(Now),
             Is.EqualTo(TimeSpan.FromSeconds(Math.Max(0, remainingSeconds))));
-        Assert.That(_fakes.Store.CommitCount, Is.EqualTo(0));
+        Assert.That(_requestedTiming, Is.Null);
     }
 
     [Test]
@@ -87,8 +88,15 @@ public class StartGameUseCaseTests
 
     private PlayerData Start(DateTime utcNow)
     {
-        PlayerData data = _fakes.CreateLoaded();
+        PlayerData data = _fakes.CreateSaved();
         new StartGameUseCase(data).Execute(utcNow, Duration);
+        _requestedTiming = _fakes.GetRequestedTiming(data);
+
+        if (_requestedTiming != null)
+        {
+            _fakes.Save(data);
+        }
+
         return data;
     }
 }

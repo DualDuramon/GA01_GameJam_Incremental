@@ -26,6 +26,6 @@ public class StartGameUseCase
         progress.StartRecovery(utcNow, recoveryDuration);
 
         // 바로 저장하지 않으면 다시 들어올 때마다 회복을 처음부터 센다.
-        _playerData.Save();
+        _playerData.RequestSave(SaveTiming.Immediate);
     }
 }

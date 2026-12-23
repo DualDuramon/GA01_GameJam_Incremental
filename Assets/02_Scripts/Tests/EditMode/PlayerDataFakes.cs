@@ -13,6 +13,11 @@ public sealed class PlayerDataFakes
     public readonly FakeProgressRepository Progress = new();
     public readonly FakeSaveStore Store = new();
 
+    // 저장끼리 영향을 주지 않도록 넉넉히 띄운다.
+    private const double SaveGap = 100d;
+
+    private double _lastSaveTime;
+
     public PlayerData Create()
     {
         return new PlayerData(Currency, Upgrade, Progress, Store);
@@ -23,6 +28,40 @@ public sealed class PlayerDataFakes
         PlayerData data = Create();
         data.LoadAsync(CancellationToken.None).GetAwaiter().GetResult();
         return data;
+    }
+
+    /// <summary>
+    /// 저장까지 마쳐 남은 요청이 없는 상태로 만든다. 이 뒤의 요청이 얼마나 급한지 볼 수 있다.
+    /// </summary>
+    public PlayerData CreateSaved()
+    {
+        PlayerData data = CreateLoaded();
+        data.RequestSave(SaveTiming.Batched);
+        Save(data);
+        return data;
+    }
+
+    /// <summary>
+    /// 저장할 때가 되어 보낸 것과 같다.
+    /// </summary>
+    public SaveResult Save(PlayerData data)
+    {
+        _lastSaveTime += SaveGap;
+        data.SaveScheduler.OnSendStarted(_lastSaveTime);
+        SaveResult result = data.SaveAsync(CancellationToken.None).GetAwaiter().GetResult();
+        data.SaveScheduler.OnSendFinished(result, _lastSaveTime);
+        return result;
+    }
+
+    /// <summary>
+    /// CreateSaved로 만든 뒤 남은 저장 요청. 요청이 없으면 null이다. 묶음 저장을 보낸 직후라야 구분할 수 있다.
+    /// </summary>
+    public SaveTiming? GetRequestedTiming(PlayerData data)
+    {
+        if (data.SaveScheduler.ShouldSend(_lastSaveTime + 0.5))
+            return SaveTiming.Immediate;
+
+        return data.SaveScheduler.ShouldSend(_lastSaveTime + 1d) ? SaveTiming.Batched : null;
     }
 
     public sealed class FakeCurrencyRepository : ICurrencyRepository
@@ -116,15 +155,21 @@ public sealed class PlayerDataFakes
 
     public sealed class FakeSaveStore : ISaveStore
     {
-        public bool CanCommit = true;
+        public SaveResult CommitResult = SaveResult.Saved;
+        public Exception FetchException;
 
         public int CommitCount { get; private set; }
         public int BackUpCount { get; private set; }
 
-        public bool Commit()
+        public UniTask FetchAsync(CancellationToken cancellationToken)
+        {
+            return FetchException != null ? UniTask.FromException(FetchException) : UniTask.CompletedTask;
+        }
+
+        public UniTask<SaveResult> CommitAsync(CancellationToken cancellationToken)
         {
             CommitCount++;
-            return CanCommit;
+            return UniTask.FromResult(CommitResult);
         }
 
         public void BackUpOriginals()

@@ -2107,6 +2107,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AccountManager
   _upgradeSpecData: {fileID: 11400000, guid: cc25578f2bdbd0747b3d0acfc68a010a, type: 2}
+  _serverUrl: http://127.0.0.1:8000
 --- !u!4 &755072545
 Transform:
   m_ObjectHideFlags: 0
