@@ -78,6 +78,7 @@ public class FieldManager : MonoBehaviour
         Field[] candidates = Array.FindAll(_fields, field => field != _currentField);
         _currentField = candidates[Random.Range(0, candidates.Length)];
         _currentField.Root.SetActive(true);
+        _companionManager.CompleteSummons();
 
         if (withMonsters)
         {

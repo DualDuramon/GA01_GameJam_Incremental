@@ -6,10 +6,12 @@ using UnityEngine;
 public class CompanionManager : MonoBehaviour
 {
     private Companion[] _companions;
+    private CompanionView[] _views;
 
     private void Awake()
     {
         _companions = GetComponentsInChildren<Companion>(true);
+        _views = GetComponentsInChildren<CompanionView>(true);
     }
 
     /// <summary>
@@ -20,6 +22,17 @@ public class CompanionManager : MonoBehaviour
         foreach (Companion companion in _companions)
         {
             companion.SetLocked(isLocked);
+        }
+    }
+
+    /// <summary>
+    /// 재생 중인 소환 연출을 끝내고 해금한 동료를 바로 세운다. 화면이 완전히 어두울 때 부른다.
+    /// </summary>
+    public void CompleteSummons()
+    {
+        foreach (CompanionView view in _views)
+        {
+            view.CompleteSummon();
         }
     }
 }
