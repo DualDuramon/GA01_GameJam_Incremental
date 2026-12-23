@@ -1299,6 +1299,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ed60c98b0cf6d4a429940ae313e1dcca, type: 3}
+--- !u!95 &507246249 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 9131151644070062854, guid: 7b8d85fa4a50a65438021bcd1e9d9ea3, type: 3}
+  m_PrefabInstance: {fileID: 434352978}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &554687988
 GameObject:
   m_ObjectHideFlags: 0
@@ -1714,6 +1719,7 @@ GameObject:
   - component: {fileID: 759870366}
   - component: {fileID: 759870365}
   - component: {fileID: 759870367}
+  - component: {fileID: 759870368}
   m_Layer: 0
   m_Name: Archer
   m_TagString: Untagged
@@ -1790,6 +1796,20 @@ MonoBehaviour:
   _portalOpenEase: 27
   _upgradeEffectPrefab: {fileID: 2015227166078130037, guid: 8612b29c6b4e23c4a9a6f4053f9a155b, type: 3}
   _upgradeEffectDuration: 3
+--- !u!114 &759870368
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 759870363}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ecbed1865988a341824b8204eb863bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CompanionAttackAnimation
+  _animator: {fileID: 507246249}
+  _releaseClip: {fileID: 7400000, guid: 314626ed265361d42b6008ce7c239cbf, type: 2}
 --- !u!1 &779763531
 GameObject:
   m_ObjectHideFlags: 0
@@ -3536,7 +3556,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7730581629501221525, guid: ed0da22508f7f5c449639019342ed67e, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 1.01
       objectReference: {fileID: 0}
     - target: {fileID: 7730581629501221525, guid: ed0da22508f7f5c449639019342ed67e, type: 3}
       propertyPath: m_LocalPosition.z
@@ -3590,6 +3610,11 @@ PrefabInstance:
 --- !u!4 &1811922206 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7730581629501221525, guid: ed0da22508f7f5c449639019342ed67e, type: 3}
+  m_PrefabInstance: {fileID: 1811922204}
+  m_PrefabAsset: {fileID: 0}
+--- !u!198 &1811922208 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 7730581629501221530, guid: ed0da22508f7f5c449639019342ed67e, type: 3}
   m_PrefabInstance: {fileID: 1811922204}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1845568149
@@ -4575,6 +4600,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player_Sorcerer
       objectReference: {fileID: 0}
+    - target: {fileID: 5337432939900744622, guid: 2dfdbd7aefda9624d90b27f4c757f88a, type: 3}
+      propertyPath: _staffFlash
+      value: 
+      objectReference: {fileID: 1811922208}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -4608,6 +4637,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 400287610441577516, guid: 2dfdbd7aefda9624d90b27f4c757f88a, type: 3}
   m_PrefabInstance: {fileID: 2126220604772841063}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2126220604772841066 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5337432939900744622, guid: 2dfdbd7aefda9624d90b27f4c757f88a, type: 3}
+  m_PrefabInstance: {fileID: 2126220604772841063}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2474165301122452305}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 597eafca68b989a4c955b2f3407685a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerCastVisual
 --- !u!1 &2474165301122452305 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5104647300794602562, guid: 2dfdbd7aefda9624d90b27f4c757f88a, type: 3}
@@ -4769,6 +4809,7 @@ MonoBehaviour:
   - {fileID: 7198686392314908199, guid: 8eae441716b06d94489fa02773ffc40d, type: 3}
   - {fileID: 6919108431130029611, guid: ea2d4473b33cedc4b87a86355c7dc81e, type: 3}
   _monsterRegistry: {fileID: 563976397}
+  _castVisual: {fileID: 2126220604772841066}
 --- !u!114 &6226074886574193452
 MonoBehaviour:
   m_ObjectHideFlags: 0

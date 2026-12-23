@@ -269,8 +269,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 3255201811640512992}
   m_AABB:
-    m_Center: {x: 0.09910861, y: 1.2952044, z: 0.20476648}
-    m_Extent: {x: 1.2703619, y: 1.4952309, z: 1.1630006}
+    m_Center: {x: 0.09910858, y: 1.2952044, z: -0.8661165}
+    m_Extent: {x: 1.2703619, y: 1.4952309, z: 2.2338834}
   m_DirtyAABB: 0
 --- !u!1 &1031813331486225331
 GameObject:
@@ -380,6 +380,7 @@ GameObject:
   - component: {fileID: 3252487987733143465}
   - component: {fileID: 6947776529522943309}
   - component: {fileID: 8350954315682958247}
+  - component: {fileID: 4814656191301895018}
   m_Layer: 0
   m_Name: Monster_SkeletonWarrior
   m_TagString: Untagged
@@ -419,6 +420,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Monster
   _data: {fileID: 11400000, guid: e3b3b91ad6cb4e34f9fda55f7ca39780, type: 2}
   _healthBar: {fileID: 3602388801212456344}
+  _movement: {fileID: 8350954315682958247}
+  _animation: {fileID: 4814656191301895018}
   _bodyRadius: 0.3
   _damageTextHeight: 2.6
 --- !u!195 &6947776529522943309
@@ -455,6 +458,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e5372b20919ffaf4a9c130da9329bb72, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterMovement
+--- !u!114 &4814656191301895018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2834505827296692660}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c092bc608909b7d4a9a8330697bda5a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterAnimation
+  _animator: {fileID: 2092809733765602584}
+  _agent: {fileID: 6947776529522943309}
+  _deathClip: {fileID: 7400000, guid: 1a3d685c879ef944ba3e1f815dbe71ec, type: 2}
+  _shadow: {fileID: 1991885583475521673}
+  _walkClipSpeed: 0.47
 --- !u!1 &3744676731036795606
 GameObject:
   m_ObjectHideFlags: 0
@@ -829,7 +849,7 @@ Animator:
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: b29b2128ad71ad649baeac918d2d5a2e, type: 2}
   m_Controller: {fileID: 9100000, guid: 4b402e14ff1157d42932105ecd60f521, type: 2}
-  m_CullingMode: 0
+  m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
@@ -1376,6 +1396,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: dddf4bf14cabb4844b1815bc99b44691, type: 3}
+--- !u!1 &1991885583475521673 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 427375761495214512, guid: dddf4bf14cabb4844b1815bc99b44691, type: 3}
+  m_PrefabInstance: {fileID: 2182784155430908217}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &4942157077883398248 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6547353366926940497, guid: dddf4bf14cabb4844b1815bc99b44691, type: 3}

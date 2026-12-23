@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// 머리 위 체력 UI. 피격되면 일정 시간 보여 주고, 다시 맞으면 시간을 새로 센다.
-/// 몬스터가 죽어 꺼지면 함께 사라지고, 다시 켜지면 숨긴 상태로 시작한다.
+/// 몬스터가 죽으면 바로 숨고, 다시 켜지면 숨긴 상태로 시작한다.
 /// </summary>
 public class UI_MonsterHealthBar : MonoBehaviour
 {
@@ -48,5 +48,10 @@ public class UI_MonsterHealthBar : MonoBehaviour
         _hideTime = Time.time + _visibleDuration;
         _visual.SetActive(true);
         transform.rotation = _cameraTransform.rotation;
+    }
+
+    public void Hide()
+    {
+        _visual.SetActive(false);
     }
 }

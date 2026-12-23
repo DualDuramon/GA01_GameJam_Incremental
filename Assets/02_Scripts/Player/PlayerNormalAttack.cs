@@ -17,6 +17,7 @@ public class PlayerNormalAttack : MonoBehaviour
     [Tooltip("마법 단계별 프리팹. 1단계부터 순서대로 넣는다. 단계가 더 많으면 마지막 것을 쓴다.")]
     [SerializeField] private Meteor[] _meteorPrefabs;
     [SerializeField] private MonsterRegistry _monsterRegistry;
+    [SerializeField] private PlayerCastVisual _castVisual;
 
     private readonly List<Meteor> _fallingMeteors = new();
 
@@ -122,6 +123,8 @@ public class PlayerNormalAttack : MonoBehaviour
 
         RemoveLandedMeteors();
         _fallingMeteors.Add(meteor);
+
+        _castVisual.Play(aimPoint, _currentCooldown);
     }
 
     // 착탄한 마법은 남은 불티가 꺼진 뒤 스스로 파괴되므로 더 기억하지 않는다.

@@ -668,6 +668,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4090588217103107070}
   - component: {fileID: 1349638050719515904}
+  - component: {fileID: 5337432939900744622}
   m_Layer: 0
   m_Name: Player_Sorcerer
   m_TagString: Untagged
@@ -707,6 +708,23 @@ MonoBehaviour:
   _data: {fileID: 11400000, guid: 9f2cf48e53d52654e9ce82a93392d107, type: 2}
   _hitHeight: 1.2
   _damageTextHeight: 2.6
+--- !u!114 &5337432939900744622
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5104647300794602562}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 597eafca68b989a4c955b2f3407685a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerCastVisual
+  _model: {fileID: 1553290007983337788}
+  _animator: {fileID: 905207124301861171}
+  _castClip: {fileID: 7400000, guid: 8568229dd007b224fb181a6e14ec8205, type: 2}
+  _staffFlash: {fileID: 0}
+  _turnDuration: 0.1
 --- !u!1 &5470110993052801234
 GameObject:
   m_ObjectHideFlags: 0
