@@ -31,7 +31,6 @@ public class MonsterSpawner : MonoBehaviour
     // 수명이 소환 간격보다 길면 둘 이상 떠 있을 수 있다.
     private readonly List<GameObject> _magicCircles = new();
 
-    private IReadOnlyList<MonsterCluster> _clusters;
     private bool _isSpawning;
     private float _nextSpawnTime;
 
@@ -40,6 +39,11 @@ public class MonsterSpawner : MonoBehaviour
     /// </summary>
     public event Action<float> CountdownStarted;
     public event Action CountdownStopped;
+
+    /// <summary>
+    /// 지금 맵의 군집. 필드를 채우기 전과 보스전에서는 비어 있다. 맵마다 달라지므로 보관하지 말고 쓸 때마다 읽는다.
+    /// </summary>
+    public IReadOnlyList<MonsterCluster> CurrentClusters { get; private set; } = Array.Empty<MonsterCluster>();
 
     private void Awake()
     {
@@ -73,7 +77,7 @@ public class MonsterSpawner : MonoBehaviour
     /// </summary>
     public void Fill(IReadOnlyList<MonsterCluster> clusters)
     {
-        _clusters = clusters;
+        CurrentClusters = clusters;
 
         for (int i = 0; i < _data.StartMonsterCount; i++)
         {
@@ -95,6 +99,7 @@ public class MonsterSpawner : MonoBehaviour
         }
 
         _magicCircles.Clear();
+        CurrentClusters = Array.Empty<MonsterCluster>();
         _monsterRegistry.Clear();
     }
 
@@ -123,7 +128,7 @@ public class MonsterSpawner : MonoBehaviour
         if (count <= 0)
             return;
 
-        MonsterCluster cluster = _clusters[Random.Range(0, _clusters.Count)];
+        MonsterCluster cluster = CurrentClusters[Random.Range(0, CurrentClusters.Count)];
 
         for (int i = 0; i < count; i++)
         {
