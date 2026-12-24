@@ -33,7 +33,7 @@ public readonly struct MeteorLaunchData
 
 /// <summary>
 /// 착탄 위치 위에서 떨어지고, 낙하 트윈이 끝나는 순간 범위 피해를 요청하고 폭발을 만든다.
-/// 미사일이 여러 발이어도 연출일 뿐이며, 피해와 폭발은 가운데에서 한 번이다.
+/// 미사일이 여러 발이면 차례로 떨어지지만 연출일 뿐이며, 피해와 폭발은 마지막 발이 닿는 순간 가운데에서 한 번이다.
 /// 풀링하지 않으며, 꼬리가 사라질 시간을 두고 파괴한다.
 /// </summary>
 public class Meteor : MonoBehaviour
@@ -46,6 +46,8 @@ public class Meteor : MonoBehaviour
     [SerializeField] private Transform[] _scatteredMissiles;
     [Tooltip("흩어지는 거리. 공격 반경에 대한 비율이다.")]
     [SerializeField, Range(0f, 1f)] private float _scatterRatio = 0.5f;
+    [Tooltip("다음 미사일이 뒤따르는 간격. 낙하 시간에 대한 비율이다. 0이면 동시에 떨어진다.")]
+    [SerializeField, Range(0f, 0.3f)] private float _missileIntervalRatio = 0.16f;
     [SerializeField] private GameObject _explosionPrefab;
     [SerializeField] private float _explosionBaseRadius = 1.54f;
     [SerializeField] private float _explosionLifetime = 1.5f;
@@ -73,18 +75,11 @@ public class Meteor : MonoBehaviour
 
     private async UniTaskVoid FallAsync(MeteorLaunchData data)
     {
-        transform.position = data.ImpactPoint + Vector3.up * _fallHeight;
+        Tween fall = _scatteredMissiles.Length > 0
+            ? CreateScatteredFall(data)
+            : CreateFall(transform, data.ImpactPoint, data.FallDuration);
 
-        for (int i = 0; i < _scatteredMissiles.Length; i++)
-        {
-            Quaternion direction = Quaternion.Euler(0f, 360f / _scatteredMissiles.Length * i, 0f);
-            Vector3 offset = direction * Vector3.forward * (data.Radius * _scatterRatio);
-            _scatteredMissiles[i].position = transform.position + offset;
-        }
-
-        await transform.DOMove(data.ImpactPoint, data.FallDuration)
-            .SetEase(_fallEase)
-            .ToUniTask(TweenCancelBehaviour.KillAndCancelAwait, destroyCancellationToken);
+        await fall.ToUniTask(TweenCancelBehaviour.KillAndCancelAwait, destroyCancellationToken);
 
         if (_isCancelled)
             return;
@@ -97,9 +92,64 @@ public class Meteor : MonoBehaviour
         explosion.transform.localScale = Vector3.one * (data.Radius / _explosionBaseRadius);
         Destroy(explosion, _explosionLifetime);
 
-        // 머리와 껍질의 남은 수명을 끝낸다. 리본 꼬리도 함께 사라지고, 불티만 남아 스스로 꺼진다.
+        ExtinguishHeads(transform);
+        Destroy(gameObject, _destroyDelayAfterImpact);
+    }
+
+    private Tween CreateFall(Transform target, Vector3 impactPoint, float duration)
+    {
+        target.position = impactPoint + Vector3.up * _fallHeight;
+        return target.DOMove(impactPoint, duration).SetEase(_fallEase);
+    }
+
+    /// <summary>
+    /// 미사일을 차례로 떨어뜨린다. 마지막 발이 낙하 시간에 맞춰 닿으므로, 간격을 바꿔도 피해 시점은 그대로다.
+    /// </summary>
+    private Tween CreateScatteredFall(MeteorLaunchData data)
+    {
+        transform.position = data.ImpactPoint;
+
+        int missileCount = _scatteredMissiles.Length;
+        float interval = data.FallDuration * Mathf.Min(_missileIntervalRatio, 1f / missileCount);
+        float missileFallDuration = data.FallDuration - interval * (missileCount - 1);
+        Sequence sequence = DOTween.Sequence();
+
+        for (int i = 0; i < missileCount; i++)
+        {
+            Transform missile = _scatteredMissiles[i];
+            Quaternion direction = Quaternion.Euler(0f, 360f / missileCount * i, 0f);
+            Vector3 offset = direction * Vector3.forward * (data.Radius * _scatterRatio);
+            float startTime = interval * i;
+
+            sequence.Insert(startTime, CreateFall(missile, data.ImpactPoint + offset, missileFallDuration));
+
+            // 차례가 오기 전에는 하늘에 떠 있는 모습이 보이지 않도록 꺼 둔다. 켜지면 파티클이 처음부터 재생된다.
+            if (i > 0)
+            {
+                missile.gameObject.SetActive(false);
+                sequence.InsertCallback(startTime, () => missile.gameObject.SetActive(true));
+            }
+
+            // 마지막 발은 착탄 처리에서 폭발과 함께 끈다.
+            if (i < missileCount - 1)
+            {
+                sequence.InsertCallback(startTime + missileFallDuration, () => ExtinguishHeads(missile));
+            }
+        }
+
+        return sequence;
+    }
+
+    /// <summary>
+    /// root 아래 머리와 껍질의 남은 수명을 끝낸다. 리본 꼬리도 함께 사라지고, 불티만 남아 스스로 꺼진다.
+    /// </summary>
+    private void ExtinguishHeads(Transform root)
+    {
         foreach (ParticleSystem head in _headParticles)
         {
+            if (!head.transform.IsChildOf(root))
+                continue;
+
             head.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             var particles = new ParticleSystem.Particle[head.particleCount];
             int count = head.GetParticles(particles);
@@ -110,7 +160,5 @@ public class Meteor : MonoBehaviour
 
             head.SetParticles(particles, count);
         }
-
-        Destroy(gameObject, _destroyDelayAfterImpact);
     }
 }
