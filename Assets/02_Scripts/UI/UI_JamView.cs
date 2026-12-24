@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 
 /// <summary>
-/// 현재 Jam을 "Jam 5" 형식으로 표시한다.
+/// 현재 Jam을 숫자로 표시한다. 재화 종류는 옆의 아이콘으로 구분한다.
 /// </summary>
 public class UI_JamView : MonoBehaviour
 {
@@ -25,6 +25,6 @@ public class UI_JamView : MonoBehaviour
 
     private void Refresh(double jam)
     {
-        _text.text = $"Jam {NumberFormatter.FormatFloor(jam)}";
+        _text.text = NumberFormatter.FormatFloor(jam);
     }
 }

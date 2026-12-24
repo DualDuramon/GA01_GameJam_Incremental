@@ -17,15 +17,34 @@ public class UI_UpgradeCard : MonoBehaviour
 
     [Header("참조")]
     [SerializeField] private Button _button;
-    [SerializeField] private CanvasGroup _canvasGroup;
     [SerializeField] private TMP_Text _levelText;
     [SerializeField] private TMP_Text _descriptionText;
     [SerializeField] private TMP_Text _costText;
     [Tooltip("잠긴 동안 레벨 자리에 보이는 자물쇠.")]
     [SerializeField] private GameObject _lockIcon;
+    [SerializeField] private Image _background;
+    [Tooltip("이름 뒤에 깔리는 리본.")]
+    [SerializeField] private Image _ribbon;
+    [Tooltip("비용 뒤에 깔리는 판.")]
+    [SerializeField] private Image _costPlate;
+    [SerializeField] private Image _costIcon;
+
+    [Header("재화 아이콘")]
+    [SerializeField] private Sprite _experienceIcon;
+    [SerializeField] private Sprite _jamIcon;
+
+    [Header("색")]
+    [SerializeField] private Color _ribbonColor = Color.white;
+    [SerializeField] private Color _lockedRibbonColor = Color.gray;
+    [SerializeField] private Color _lockedBackgroundColor = Color.gray;
+    [SerializeField] private Color _experienceCostColor = Color.green;
+    [SerializeField] private Color _jamCostColor = Color.magenta;
+    [Tooltip("재화가 모자라거나 최종 단계일 때의 비용 판 색.")]
+    [SerializeField] private Color _disabledCostColor = Color.gray;
+    [SerializeField] private Color _costTextColor = Color.white;
+    [SerializeField] private Color _unaffordableCostTextColor = Color.red;
 
     [Header("연출")]
-    [SerializeField, Range(0f, 1f)] private float _unaffordableAlpha = 0.5f;
     [SerializeField, Min(1f)] private float _popScale = 1.05f;
     [SerializeField, Min(0.01f)] private float _popDuration = 0.15f;
 
@@ -98,19 +117,24 @@ public class UI_UpgradeCard : MonoBehaviour
 
         _lockIcon.SetActive(isLocked);
         _levelText.gameObject.SetActive(!isLocked);
+        _ribbon.color = isLocked ? _lockedRibbonColor : _ribbonColor;
+        _background.color = isLocked ? _lockedBackgroundColor : Color.white;
+        _costIcon.sprite = isLocked ? _jamIcon : _experienceIcon;
 
         if (isLocked)
         {
             _manager.Spec.TryGetCompanion(_type, out CompanionSpec companion);
             _descriptionText.text = _lockedDescription;
-            _costText.text = $"Jam {NumberFormatter.FormatCeil(companion.UnlockJam)}";
+            _costText.text = NumberFormatter.FormatCeil(companion.UnlockJam);
+            _costIcon.gameObject.SetActive(true);
         }
         else
         {
             bool hasNext = _manager.Spec.TryGetNextCost(_type, level, out Experience cost);
             _levelText.text = hasNext ? $"Lv. {level}" : "Lv.max";
             _descriptionText.text = GetDescription(level);
-            _costText.text = hasNext ? $"경험치 {NumberFormatter.FormatCeil(cost.Amount)}" : "최종 단계";
+            _costText.text = hasNext ? NumberFormatter.FormatCeil(cost.Amount) : "최종 단계";
+            _costIcon.gameObject.SetActive(hasNext);
         }
 
         RefreshAffordable();
@@ -137,9 +161,12 @@ public class UI_UpgradeCard : MonoBehaviour
 
         _button.interactable = canBuy;
 
-        // 최종 단계는 살 수 없지만 재화 부족과 구분하려고 흐리게 하지 않는다.
+        Color affordableColor = level == 0 ? _jamCostColor : _experienceCostColor;
+        _costPlate.color = canBuy ? affordableColor : _disabledCostColor;
+
+        // 최종 단계는 살 수 없지만 재화 부족과 구분하려고 글자를 붉게 하지 않는다.
         bool isMaxLevel = _manager.Spec.IsMaxLevel(_type, level);
-        _canvasGroup.alpha = canBuy || isMaxLevel ? 1f : _unaffordableAlpha;
+        _costText.color = canBuy || isMaxLevel ? _costTextColor : _unaffordableCostTextColor;
     }
 
     private string GetDescription(int level)
