@@ -14672,7 +14672,10 @@ MonoBehaviour:
   _headParticles:
   - {fileID: 4146633365868340916}
   - {fileID: 3995734491608685174}
+  _scatteredMissiles: []
+  _scatterRatio: 0.5
   _explosionPrefab: {fileID: 2354660288018771039, guid: 46bdc0e87cc370347aa6d79675b9c5ce, type: 3}
   _explosionBaseRadius: 1.54
   _explosionLifetime: 1.5
   _destroyDelayAfterImpact: 2.2
+  _shakeType: 0

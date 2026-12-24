@@ -9,6 +9,7 @@ public class SwordWaveAttack : MonoBehaviour, ICompanionAttack
     [SerializeField] private MonsterRegistry _monsterRegistry;
     [SerializeField] private SwordWave _swordWavePrefab;
     [SerializeField] private Camera _camera;
+    [SerializeField] private CameraShaker _cameraShaker;
 
     [Tooltip("화면 가운데에서 양옆으로 지나가는 최소 거리. 화면이 좁아도 전장 끝의 군집까지 지나가게 한다.")]
     [SerializeField, Min(0f)] private float _minHalfDistance = 30f;
@@ -38,7 +39,7 @@ public class SwordWaveAttack : MonoBehaviour, ICompanionAttack
         float halfDistance = Mathf.Max(_minHalfDistance, screenRightX - cameraX);
 
         _wave = Instantiate(_swordWavePrefab);
-        _wave.Launch(data, bandCenter, halfDistance, _monsterRegistry);
+        _wave.Launch(data, bandCenter, halfDistance, _monsterRegistry, _cameraShaker);
         return true;
     }
 

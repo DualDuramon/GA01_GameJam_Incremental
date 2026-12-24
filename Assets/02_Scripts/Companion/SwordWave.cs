@@ -17,6 +17,7 @@ public class SwordWave : MonoBehaviour
     private readonly HashSet<IDamageable> _hitSurvivors = new();
 
     private MonsterRegistry _registry;
+    private CameraShaker _cameraShaker;
     private Vector3 _bandCenter;
     private float _bandWidth;
     private double _damage;
@@ -33,9 +34,15 @@ public class SwordWave : MonoBehaviour
     /// <summary>
     /// 띠의 가운데를 중심으로 양쪽 화면 밖까지 지나간다. halfDistance는 가운데에서 화면 끝까지의 거리다.
     /// </summary>
-    public void Launch(in CompanionAttackData data, Vector3 bandCenter, float halfDistance, MonsterRegistry registry)
+    public void Launch(
+        in CompanionAttackData data,
+        Vector3 bandCenter,
+        float halfDistance,
+        MonsterRegistry registry,
+        CameraShaker cameraShaker)
     {
         _registry = registry;
+        _cameraShaker = cameraShaker;
         _bandCenter = bandCenter;
         _bandWidth = data.Range;
         _damage = data.Damage;
@@ -77,6 +84,9 @@ public class SwordWave : MonoBehaviour
         }
 
         _previousFrontX = frontX;
+
+        // 지나가는 동안 매 프레임 불러 이어 간다. 다 지나가거나 취소되면 저절로 잦아든다.
+        _cameraShaker.Play(CameraShakeType.Small);
     }
 
     /// <summary>

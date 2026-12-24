@@ -29253,6 +29253,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 59365532293840526, guid: 27b2c503300e7ba4681ca5335350a921, type: 3}
+      propertyPath: _shakeType
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 59365532293840526, guid: 27b2c503300e7ba4681ca5335350a921, type: 3}
       propertyPath: _headParticles.Array.size
       value: 6
       objectReference: {fileID: 0}

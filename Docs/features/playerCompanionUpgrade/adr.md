@@ -360,7 +360,7 @@
 | 바닥 자국 | 지나간 띠에 빛나는 자국이 남았다가 사라진다 |
 | 맞은 적의 섬광 | 파티클 시스템 하나로 맞은 자리마다 `Emit`한다. 수십 마리가 한꺼번에 맞아도 오브젝트가 늘지 않는다. `MonsterDeathEffect`와 같은 방식이다 |
 
-- 화면 흔들림은 기획서 10장에 따라 넣지 않는다.
+- 화면 흔들림은 기획서 7장에 따라 소 세기로 넣는다(2026-12-24 변경). `SwordWave`가 `LateUpdate`마다 `CameraShaker.Play(CameraShakeType.Small)`을 불러 이어 가고, 부르지 않으면 저절로 잦아들므로 정지 함수는 없다. 검기 경로는 `Update`에서 카메라로 계산하므로, `CameraShaker`는 다른 `Update`보다 먼저 카메라를 원래 자리로 되돌리고 `LateUpdate`에서 위치만 흔들어 경로가 바뀌지 않게 한다. 세기와 시간은 `Main Camera`의 `CameraShaker` 인스펙터에서 조절한다. 이전에는 기획서 10장에 따라 넣지 않는다고 적었다.
 - 검기가 화면 밖으로 나간 뒤 남은 파티클이 꺼질 시간을 두고 파괴한다. 취소하면 바로 파괴한다.
 
 **검토한 대안**
@@ -511,8 +511,8 @@
 | Companion | **`CompanionTargeting`** | 후보 중 가장 많이 맞는 곳 고르기 | `IDamageable`, `MonsterCluster` |
 | Companion | **`ArrowRainAttack`** | 화살비의 표적을 고르고 발사 | `MonsterSpawner`, `MonsterRegistry`, `ArrowRain` |
 | Companion | **`ArrowRain`** | 화살비 한 번의 움직임과 피해 | `MonsterRegistry` |
-| Companion | **`SwordWaveAttack`** | 검기의 줄을 고르고 발사 | `MonsterSpawner`, `MonsterRegistry`, `SwordWave`, 카메라 |
-| Companion | **`SwordWave`** | 검기 한 번의 움직임, 판정, 이펙트 | `MonsterRegistry` |
+| Companion | **`SwordWaveAttack`** | 검기의 줄을 고르고 발사 | `MonsterSpawner`, `MonsterRegistry`, `SwordWave`, 카메라, `CameraShaker` |
+| Companion | **`SwordWave`** | 검기 한 번의 움직임, 판정, 이펙트 | `MonsterRegistry`, `CameraShaker` |
 | Companion | **`CompanionView`** | 전장에 서는 동료의 등장과 강화 연출 | `UpgradeManager` |
 | Monster | `MonsterRegistry` | 명단을 읽기 전용으로 열고, 한 마리 피해를 꺼낸다 | 기존과 같음 |
 | Monster | `MonsterSpawner` | 지금 군집을 열고, 비울 때 함께 비운다 | 기존과 같음 |

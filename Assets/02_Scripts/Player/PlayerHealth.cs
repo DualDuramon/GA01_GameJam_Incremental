@@ -7,6 +7,7 @@ using UnityEngine;
 public class PlayerHealth : MonoBehaviour, IHealth
 {
     [SerializeField] private BossBattleData _data;
+    [SerializeField] private CameraShaker _cameraShaker;
 
     [Tooltip("보스의 구체가 날아와 닿는 높이. 발밑에서 잰다.")]
     [SerializeField] private float _hitHeight = 1.2f;
@@ -41,6 +42,7 @@ public class PlayerHealth : MonoBehaviour, IHealth
             return;
 
         CurrentHp -= damage;
+        _cameraShaker.Play(CameraShakeType.Small);
         Damaged?.Invoke(damage);
     }
 }

@@ -12,19 +12,22 @@ public readonly struct MeteorLaunchData
     public readonly float Radius;
     public readonly float FallDuration;
     public readonly MonsterRegistry Registry;
+    public readonly CameraShaker CameraShaker;
 
     public MeteorLaunchData(
         Vector3 impactPoint,
         double damage,
         float radius,
         float fallDuration,
-        MonsterRegistry registry)
+        MonsterRegistry registry,
+        CameraShaker cameraShaker)
     {
         ImpactPoint = impactPoint;
         Damage = damage;
         Radius = radius;
         FallDuration = fallDuration;
         Registry = registry;
+        CameraShaker = cameraShaker;
     }
 }
 
@@ -47,6 +50,8 @@ public class Meteor : MonoBehaviour
     [SerializeField] private float _explosionBaseRadius = 1.54f;
     [SerializeField] private float _explosionLifetime = 1.5f;
     [SerializeField] private float _destroyDelayAfterImpact = 2.2f;
+    [Tooltip("착탄하는 순간의 카메라 흔들림. 여러 발이어도 한 번만 흔든다.")]
+    [SerializeField] private CameraShakeType _shakeType = CameraShakeType.Small;
 
     private bool _isCancelled;
 
@@ -86,6 +91,7 @@ public class Meteor : MonoBehaviour
 
         HasLanded = true;
         data.Registry.ApplyCircleDamage(data.ImpactPoint, data.Radius, data.Damage);
+        data.CameraShaker.Play(_shakeType);
 
         GameObject explosion = Instantiate(_explosionPrefab, data.ImpactPoint, Quaternion.identity);
         explosion.transform.localScale = Vector3.one * (data.Radius / _explosionBaseRadius);
