@@ -439,8 +439,8 @@ DesertField [끔]   Map_Desert(프리팹), TestMonsters
 | 스크립트 | 표시 | 갱신 |
 | --- | --- | --- |
 | `UI_JamView` | Jam 보유량 | `Wallet`의 알림 |
-| `UI_StageTitle` | `성장 단계 01`, `보스전 · 성장 단계 01` | 켜질 때 한 번 읽는다 |
-| `UI_HpGauge` | 보스와 마법사의 HP | 매니저가 대상을 넘긴다. 켜질 때 읽고, `IHealth`의 피격 알림을 듣는다 |
+| `UI_StageTitle` | `보스전 01`(2026-12-24 변경). 일반 필드의 제목은 `UI_FieldName`이 맡는다 | 켜질 때 한 번 읽는다 |
+| `UI_HpGauge` | 보스와 마법사의 HP, 깎인 만큼의 잔상(2026-12-24 추가) | 매니저가 대상을 넘긴다. 켜질 때 읽고, `IHealth`의 피격 알림을 듣는다 |
 | `UI_BossButton` | `보스와 싸우기` / `회복 중 0:59` | `Update`에서 읽고, 초가 바뀔 때만 글자를 새로 쓴다 |
 | `UI_BossResult` | 승리·패배와 보상 | 매니저가 직접 부른다 |
 

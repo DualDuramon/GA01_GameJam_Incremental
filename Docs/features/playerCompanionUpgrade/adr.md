@@ -35,7 +35,7 @@
 | ADR-09 | 검기의 모습 | 눕힌 판에 `Slash.png`를 입혀 움직이고, 파티클로 화려하게 꾸민다 | 승인 |
 | ADR-10 | 해금·강화 알림 | `UpgradeManager.Changed`가 강화 종류를 함께 알린다 | 승인 |
 | ADR-11 | 궁수의 자리와 등장 | 세 맵 모두 (-13, 7.2, -12.4)에 세우고 `CompanionView`가 등장과 강화를 보여준다 | 승인 |
-| ADR-12 | 전사 얼굴 UI | `UI_WarriorIndicator`가 `Companion`의 남은 시간을 읽는다 | 승인 |
+| ADR-12 | 전사 컷인 배너 | `UI_WarriorBanner`가 해금과 공격 시작 알림에 배너를 보여준다(2026-12-24 변경) | 승인 |
 | ADR-13 | 테스트용 Jam | `J` 키를 받는 `TestJamGranter`를 따로 만든다 | 승인 |
 
 질문 11개로 ADR-01~10을 정했다. ADR-11~13은 기획서에서 모습이 정해져 있고 구현 방법의 차이가 작아 묻지 않고 추천안으로 정했고, 사용자가 검토 후 승인했다.
@@ -456,7 +456,14 @@
 
 ## ADR-12. 전사 얼굴 UI
 
-**상태:** 승인
+**상태:** 승인. 2026-12-24에 얼굴 UI를 컷인 배너로 바꿨다. 아래 "변경"이 이 ADR의 나머지와 이 문서의 다른 `UI_WarriorIndicator` 설명을 대신한다.
+
+**변경(2026-12-24)**
+
+- `UI_WarriorIndicator`의 이름을 `UI_WarriorBanner`로, 오브젝트 `WarriorIndicator`를 `WarriorBanner`로 바꿨다. 남은 시간은 더 읽지 않는다.
+- 평소에는 화면 왼쪽 밖에 둔다. 해금(`UpgradeManager.Changed`에서 레벨 1)과 `Companion.AttackStarted`에 DOTween으로 들어왔다 나간다. 강화에는 반응하지 않는다.
+- 해금 배너는 첫 공격(3초 뒤)보다 먼저 끝나는 길이(1.75초)로 둔다. 나오는 중에 다시 부르면 지금 자리에서 이어서 들어온다.
+- 화면 밖으로 옮겨 숨기므로 `CanvasGroup`을 없앴다. 이미지는 클릭을 통과시킨다.
 
 **배경**
 

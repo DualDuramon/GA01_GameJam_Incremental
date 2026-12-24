@@ -27,15 +27,12 @@ Unity 임포트 설정은 하지 않았다. 사용할 때 아래처럼 설정한
 | `banner_cost` | 334×64 | 34 / 34 / 0 / 0 | 가로만 | 강화 카드의 경험치 비용 배너 |
 | `gauge_frame` | 512×76 | 38 / 38 / 0 / 0 | 가로만 | 게이지 바탕 |
 | `gauge_fill_white` | 512×69 | 34 / 34 / 0 / 0 | 가로만 | 게이지 채움 공용. 색은 Image Color로 지정 |
-| `frame_warrior` | 134×134 | 24 / 24 / 24 / 24 | 양방향 | 전사 얼굴 틀 |
-| `banner_warrior` | 300×102 | 28 / 28 / 28 / 28 | 양방향 | 전사 이름 배너 |
 | `btn_boss_disabled` | 538×125 | 32 / 32 / 0 / 0 | 가로만 | 보스전 진행 중 / 도전 잠김 |
 ## Composite/ — 합성본
 
 | 파일 | 크기 | border L/R/T/B | 늘리기 | 용도 |
 | --- | --- | --- | --- | --- |
-| `warrior_icon` | 134×134 | - | 안 함 | 전사 UI: 아이콘만 |
-| `warrior_icon_banner` | 430×134 | 150 / 30 / 0 / 0 | 가로만 | 전사 UI: 아이콘 + 배너 |
+| `warrior_cutin` | 840×300 | - | 안 함 | 전사 컷인 배너. 420×150으로 표시한다. 오른쪽 끝이 사선인 각진 사다리꼴이며, `banner_resource`와 같은 색과 두께의 테두리가 그림에 들어 있다 |
 
 ## Ornaments/ — 장식 (늘리지 않음)
 
@@ -57,7 +54,6 @@ Unity 임포트 설정은 하지 않았다. 사용할 때 아래처럼 설정한
 | `icon_jam` | 256×256 | Jam |
 | `icon_meteor` | 256×256 | 마법 단계 |
 | `icon_swords` | 256×256 | 전사 |
-| `portrait_warrior` | 256×256 | 전사 초상화 |
 | `icon_arrow_left` | 256×256 | 전사 방향 표시용 왼쪽 화살표 |
 | `icon_back` | 256×256 | 뒤로가기 |
 | `icon_eye` | 256×256 | 비밀번호 보기 |
@@ -82,4 +78,3 @@ Unity 임포트 설정은 하지 않았다. 사용할 때 아래처럼 설정한
 - 로그인 패널: `frame_panel_login` → `orn_panel_star` 2개
 - 금색 버튼: `btn_gold` → `orn_button_sparkle` 2개
 - 게이지: `gauge_frame` → `gauge_fill_*`(원본 픽셀 기준 안쪽으로 약 4px 들여서 배치)
-- 전사 UI를 직접 조립할 때: `banner_warrior` → `frame_warrior` → `portrait_warrior`
