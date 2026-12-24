@@ -25,7 +25,8 @@ public class BossMonster : MonoBehaviour, IDamageable, IExperienceDropper, IHeal
 
     public BossData Data => _data;
     public double CurrentHp { get; private set; }
-    public double MaxHp => _data.MaxHp;
+    public double MaxHp { get; private set; }
+    public double AttackDamage { get; private set; }
     public bool IsDead => CurrentHp <= 0d;
 
     public Vector3 Position => transform.position;
@@ -36,8 +37,14 @@ public class BossMonster : MonoBehaviour, IDamageable, IExperienceDropper, IHeal
     public int MediumOrbCount => _data.MediumOrbCount;
     public int LargeOrbCount => _data.LargeOrbCount;
 
+    /// <summary>
+    /// 지금 성장 단계의 능력치로 HP를 가득 채워 켠다.
+    /// </summary>
     public void Revive()
     {
+        int stage = ProgressManager.Instance.Progress.Stage;
+        MaxHp = _data.GetMaxHp(stage);
+        AttackDamage = _data.GetAttackDamage(stage);
         CurrentHp = MaxHp;
         gameObject.SetActive(true);
         SetVisible(true);

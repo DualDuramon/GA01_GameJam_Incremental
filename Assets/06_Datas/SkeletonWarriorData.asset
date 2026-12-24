@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: SkeletonWarriorData
   m_EditorClassIdentifier: Assembly-CSharp::MonsterData
   _maxHp: 5
+  _hpGrowth: 1.8
   _smallOrbCount: 1
   _mediumOrbCount: 0
   _largeOrbCount: 0

@@ -7,8 +7,21 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "BossData", menuName = "Data/Boss Data")]
 public class BossData : ScriptableObject
 {
+    [Header("능력치")]
+    [Tooltip("성장 단계 1의 HP.")]
     [SerializeField] private double _maxHp = 450d;
+
+    [Tooltip("성장 단계가 오를 때마다 HP에 곱하는 배율.")]
+    [SerializeField] private double _hpGrowth = 2d;
+
+    [Tooltip("성장 단계 1의 공격력.")]
     [SerializeField] private double _attackDamage = 12d;
+
+    [Tooltip("성장 단계가 오를 때마다 공격력에 곱하는 배율.")]
+    [SerializeField] private double _attackDamageGrowth = 1.1;
+
+    [Tooltip("공격력의 상한. 마법사의 HP는 오르지 않으므로, 없으면 언젠가 한 방에 쓰러진다.")]
+    [SerializeField] private double _maxAttackDamage = 25d;
 
     [Header("행동 - 대기와 추첨")]
     [SerializeField, Min(0f)] private float _minWaitDuration = 1f;
@@ -37,9 +50,6 @@ public class BossData : ScriptableObject
     [SerializeField, Min(0)] private int _largeOrbCount = 2;
     [SerializeField] private double _jam = 5d;
 
-    public double MaxHp => _maxHp;
-    public double AttackDamage => _attackDamage;
-
     public float MinWaitDuration => _minWaitDuration;
     public float MaxWaitDuration => _maxWaitDuration;
     public float AttackChance => _attackChance;
@@ -55,10 +65,23 @@ public class BossData : ScriptableObject
     public int LargeOrbCount => _largeOrbCount;
     public double Jam => _jam;
 
+    public double GetMaxHp(int stage)
+    {
+        return StageGrowth.EvaluateCeil(_maxHp, _hpGrowth, stage);
+    }
+
+    public double GetAttackDamage(int stage)
+    {
+        return StageGrowth.EvaluateCeil(_attackDamage, _attackDamageGrowth, stage, _maxAttackDamage);
+    }
+
     private void OnValidate()
     {
         _maxHp = Math.Max(1d, _maxHp);
+        _hpGrowth = Math.Max(1d, _hpGrowth);
         _attackDamage = Math.Max(0d, _attackDamage);
+        _attackDamageGrowth = Math.Max(1d, _attackDamageGrowth);
+        _maxAttackDamage = Math.Max(_attackDamage, _maxAttackDamage);
         _maxWaitDuration = Mathf.Max(_minWaitDuration, _maxWaitDuration);
         _jam = Math.Max(0d, _jam);
     }

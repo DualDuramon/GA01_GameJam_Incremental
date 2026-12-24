@@ -79,6 +79,7 @@ public class WalletTests
     }
 
     [TestCase(0.1, 37)]
+    [TestCase(5.832, 16)]
     [TestCase(123456.7, 60)]
     public void ReceiveOrb_AllOrbs_LeavesNoPendingResidue(double orbValue, int count)
     {

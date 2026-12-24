@@ -7,7 +7,11 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "MonsterData", menuName = "Data/Monster Data")]
 public class MonsterData : ScriptableObject
 {
+    [Tooltip("성장 단계 1의 HP.")]
     [SerializeField] private double _maxHp = 5d;
+
+    [Tooltip("성장 단계가 오를 때마다 HP에 곱하는 배율.")]
+    [SerializeField] private double _hpGrowth = 1.8;
 
     [Header("드랍 - 경험치 구슬 개수")]
     [SerializeField, Min(0)] private int _smallOrbCount = 1;
@@ -37,8 +41,6 @@ public class MonsterData : ScriptableObject
     [Tooltip("이 시간 안에 도착하지 못하면 그 자리에 멈춘다.")]
     [SerializeField, Min(0f)] private float _moveTimeout = 5f;
 
-    public double MaxHp => _maxHp;
-
     public int SmallOrbCount => _smallOrbCount;
     public int MediumOrbCount => _mediumOrbCount;
     public int LargeOrbCount => _largeOrbCount;
@@ -54,9 +56,15 @@ public class MonsterData : ScriptableObject
     public float TurnSpeed => _turnSpeed;
     public float MoveTimeout => _moveTimeout;
 
+    public double GetMaxHp(int stage)
+    {
+        return StageGrowth.EvaluateCeil(_maxHp, _hpGrowth, stage);
+    }
+
     private void OnValidate()
     {
         _maxHp = Math.Max(1d, _maxHp);
+        _hpGrowth = Math.Max(1d, _hpGrowth);
         _maxWaitDuration = Mathf.Max(_minWaitDuration, _maxWaitDuration);
         _maxMoveDistance = Mathf.Max(_minMoveDistance, _maxMoveDistance);
     }

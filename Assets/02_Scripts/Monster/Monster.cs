@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// 몬스터 한 마리의 HP를 관리한다. 피격되면 자기 체력 UI를 갱신한다.
-/// HP가 0이 되면 그 순간 죽은 것이고, 쓰러지는 모습만 시체로 잠시 남았다가 꺼진다. 다시 활성화되면 HP가 가득 찬다.
+/// HP가 0이 되면 그 순간 죽은 것이고, 쓰러지는 모습만 시체로 잠시 남았다가 꺼진다. 다시 활성화되면 지금 성장 단계의 HP로 가득 찬다.
 /// 피격과 사망을 바깥에 알리는 일은 명단(MonsterRegistry)이 맡는다.
 /// </summary>
 public class Monster : MonoBehaviour, IDamageable, IExperienceDropper
@@ -20,7 +20,12 @@ public class Monster : MonoBehaviour, IDamageable, IExperienceDropper
 
     public MonsterData Data => _data;
     public double CurrentHp { get; private set; }
-    public double MaxHp => _data.MaxHp;
+
+    /// <summary>
+    /// 켜질 때의 성장 단계로 정한다. 살아 있는 동안에는 단계가 올라도 바뀌지 않는다.
+    /// </summary>
+    public double MaxHp { get; private set; }
+
     public float BodyRadius => _bodyRadius;
     public bool IsDead => CurrentHp <= 0d;
 
@@ -38,7 +43,8 @@ public class Monster : MonoBehaviour, IDamageable, IExperienceDropper
 
     private void OnEnable()
     {
-        CurrentHp = _data.MaxHp;
+        MaxHp = _data.GetMaxHp(ProgressManager.Instance.Progress.Stage);
+        CurrentHp = MaxHp;
     }
 
     /// <summary>

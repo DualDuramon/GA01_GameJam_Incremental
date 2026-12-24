@@ -13,7 +13,10 @@ MonoBehaviour:
   m_Name: BossSkeletonMageData
   m_EditorClassIdentifier: Assembly-CSharp::BossData
   _maxHp: 450
+  _hpGrowth: 2
   _attackDamage: 12
+  _attackDamageGrowth: 1.1
+  _maxAttackDamage: 25
   _minWaitDuration: 1
   _maxWaitDuration: 2
   _attackChance: 0.5

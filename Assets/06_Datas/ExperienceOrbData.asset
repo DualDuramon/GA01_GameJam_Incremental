@@ -21,3 +21,4 @@ MonoBehaviour:
   _large:
     _value: 100
     _prefab: {fileID: 7748137452324623773, guid: 3b84fecb87f1c7b45a95483cf9438e66, type: 3}
+  _valueGrowth: 1.8

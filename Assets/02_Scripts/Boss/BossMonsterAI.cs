@@ -144,10 +144,8 @@ public class BossMonsterAI : MonoBehaviour
 
     private void LaunchProjectile()
     {
-        BossData data = _boss.Data;
-
         BossProjectile projectile = Instantiate(_projectilePrefab, _muzzle.position, Quaternion.identity);
-        projectile.Launch(_player, data.AttackDamage, data.ProjectileDuration);
+        projectile.Launch(_player, _boss.AttackDamage, _boss.Data.ProjectileDuration);
 
         // 지팡이에 붙이면 모델의 크기를 물려받고, 순간이동할 때 함께 꺼진다.
         Destroy(Instantiate(_castEffectPrefab, _muzzle.position, Quaternion.identity), _castEffectLifetime);

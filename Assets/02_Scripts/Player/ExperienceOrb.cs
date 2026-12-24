@@ -6,7 +6,7 @@ using UnityEngine;
 using Random = UnityEngine.Random;
 
 /// <summary>
-/// 경험치 구슬 하나가 베지어 곡선을 그리며 목표로 빨려 들어가는 연출. 자기 값은 모르고 도착과 중단만 알린다.
+/// 경험치 구슬 하나가 베지어 곡선을 그리며 목표로 빨려 들어가는 연출. 지급은 하지 않고 도착과 중단만 알린다.
 /// 본체와 꼬리를 Quad 한 장에 그린다. 지나온 쪽으로 Quad를 돌리고 늘리면, 셰이더가 경로를 따라 휜 꼬리를 그린다.
 /// 풀링되므로 활성화될 때 취소 소스를 만들고 비활성화될 때 취소한다.
 /// </summary>
@@ -33,6 +33,11 @@ public class ExperienceOrb : MonoBehaviour
 
     private CancellationTokenSource _cancellation;
 
+    /// <summary>
+    /// 지급할 경험치. 날아가는 동안 성장 단계가 올라도 나올 때의 값을 지킨다.
+    /// </summary>
+    public Experience Value { get; private set; }
+
     private void OnEnable()
     {
         _cancellation = new CancellationTokenSource();
@@ -49,12 +54,14 @@ public class ExperienceOrb : MonoBehaviour
     /// 도착하면 onArrived를, 도착 전에 꺼지거나 파괴되면 onInterrupted를 부른다. 둘 중 하나만 한 번 부른다.
     /// </summary>
     public void Play(
+        Experience value,
         Vector3 start,
         Vector3 end,
         Transform cameraTransform,
         Action<ExperienceOrb> onArrived,
         Action<ExperienceOrb> onInterrupted)
     {
+        Value = value;
         PlayAsync(start, end, cameraTransform, onArrived, onInterrupted).Forget();
     }
 

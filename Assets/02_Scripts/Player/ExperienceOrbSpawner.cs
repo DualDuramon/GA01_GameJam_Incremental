@@ -63,13 +63,19 @@ public class ExperienceOrbSpawner : MonoBehaviour
     }
 
     /// <summary>
-    /// 대상이 떨어뜨리는 구슬 값의 합계. 획득 배율을 곱하기 전 값이다.
+    /// 대상이 떨어뜨리는 구슬 값의 합계. 지금 성장 단계의 값이며, 획득 배율을 곱하기 전이다.
     /// </summary>
     public Experience GetTotalValue(IExperienceDropper dropper)
     {
-        return _small.Value.Multiply(dropper.SmallOrbCount)
-            .Add(_medium.Value.Multiply(dropper.MediumOrbCount))
-            .Add(_large.Value.Multiply(dropper.LargeOrbCount));
+        return _small.BaseValue.Multiply(dropper.SmallOrbCount)
+            .Add(_medium.BaseValue.Multiply(dropper.MediumOrbCount))
+            .Add(_large.BaseValue.Multiply(dropper.LargeOrbCount))
+            .Multiply(GetStageMultiplier());
+    }
+
+    private double GetStageMultiplier()
+    {
+        return _data.GetValueMultiplier(ProgressManager.Instance.Progress.Stage);
     }
 
     private OrbKind CreateKind(ExperienceOrbData.OrbDefinition definition, int capacity, int maxSize)
@@ -79,7 +85,7 @@ public class ExperienceOrbSpawner : MonoBehaviour
             Debug.LogWarning($"{_data.name}: 구슬 값 {definition.Value}은 음수라서 0으로 쓴다.", _data);
         }
 
-        var value = new Experience(Math.Max(0d, definition.Value));
+        var baseValue = new Experience(Math.Max(0d, definition.Value));
         var pool = new ObjectPool<ExperienceOrb>(
             () => Instantiate(definition.Prefab, transform),
             orb => orb.gameObject.SetActive(true),
@@ -92,15 +98,15 @@ public class ExperienceOrbSpawner : MonoBehaviour
         // 구슬마다 람다를 새로 만들지 않도록 종류마다 한 번만 만든다.
         return new OrbKind(
             pool,
-            value,
+            baseValue,
             orb =>
             {
                 _flyingOrbCount--;
-                CurrencyManager.Instance.ReceiveOrb(value);
+                CurrencyManager.Instance.ReceiveOrb(orb.Value);
                 PlayArrivalEffect();
                 pool.Release(orb);
             },
-            orb => HandleInterrupted(orb, value));
+            HandleInterrupted);
     }
 
     private void HandleMonsterDied(IDamageable monster)
@@ -110,19 +116,24 @@ public class ExperienceOrbSpawner : MonoBehaviour
 
         Vector3 center = monster.Position + Vector3.up * _startHeight;
 
-        Launch(_small, dropper.SmallOrbCount, center);
-        Launch(_medium, dropper.MediumOrbCount, center);
-        Launch(_large, dropper.LargeOrbCount, center);
+        double multiplier = GetStageMultiplier();
+
+        Launch(_small, dropper.SmallOrbCount, multiplier, center);
+        Launch(_medium, dropper.MediumOrbCount, multiplier, center);
+        Launch(_large, dropper.LargeOrbCount, multiplier, center);
     }
 
-    private void Launch(OrbKind kind, int count, Vector3 center)
+    private void Launch(OrbKind kind, int count, double multiplier, Vector3 center)
     {
+        Experience value = kind.BaseValue.Multiply(multiplier);
+
         for (int i = 0; i < count; i++)
         {
             Vector2 offset = Random.insideUnitCircle * _startScatterRadius;
             _flyingOrbCount++;
 
             kind.Pool.Get().Play(
+                value,
                 center + new Vector3(offset.x, 0f, offset.y),
                 TargetPosition,
                 _cameraTransform,
@@ -131,14 +142,14 @@ public class ExperienceOrbSpawner : MonoBehaviour
         }
     }
 
-    private void HandleInterrupted(ExperienceOrb orb, Experience value)
+    private void HandleInterrupted(ExperienceOrb orb)
     {
         _flyingOrbCount--;
 
         // 앱이 끝날 때는 이미 파괴되었을 수 있다.
         if (CurrencyManager.Instance != null)
         {
-            CurrencyManager.Instance.ReceiveOrb(value);
+            CurrencyManager.Instance.ReceiveOrb(orb.Value);
         }
 
         // 꺼지는 도중에는 SetActive를 부를 수 없어 풀에 돌려보내지 못한다.
@@ -158,23 +169,23 @@ public class ExperienceOrbSpawner : MonoBehaviour
     }
 
     /// <summary>
-    /// 구슬 한 종류의 풀과 콜백. 콜백이 그 종류의 값을 알고 있다.
+    /// 구슬 한 종류의 풀과 콜백, 성장 단계 1의 값.
     /// </summary>
     private sealed class OrbKind
     {
         public readonly ObjectPool<ExperienceOrb> Pool;
-        public readonly Experience Value;
+        public readonly Experience BaseValue;
         public readonly Action<ExperienceOrb> OnArrived;
         public readonly Action<ExperienceOrb> OnInterrupted;
 
         public OrbKind(
             ObjectPool<ExperienceOrb> pool,
-            Experience value,
+            Experience baseValue,
             Action<ExperienceOrb> onArrived,
             Action<ExperienceOrb> onInterrupted)
         {
             Pool = pool;
-            Value = value;
+            BaseValue = baseValue;
             OnArrived = onArrived;
             OnInterrupted = onInterrupted;
         }
