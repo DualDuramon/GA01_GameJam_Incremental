@@ -62,6 +62,7 @@ public class SwordWave : MonoBehaviour
         transform.position = new Vector3(_previousFrontX, _height, bandCenter.z);
 
         _sparkle.Play();
+        SoundManager.Instance.Play(SfxType.BladeFlying);
 
         // 초승달이 끝에 닿은 뒤에도 같은 속도로 꼬리 길이만큼 더 지나간다.
         float tailLength = _tailLengthPerWidth * _bandWidth;

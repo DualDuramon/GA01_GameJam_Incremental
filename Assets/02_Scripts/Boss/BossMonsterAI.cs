@@ -151,6 +151,7 @@ public class BossMonsterAI : MonoBehaviour
 
         // 지팡이에 붙이면 모델의 크기를 물려받고, 순간이동할 때 함께 꺼진다.
         Destroy(Instantiate(_castEffectPrefab, _muzzle.position, Quaternion.identity), _castEffectLifetime);
+        SoundManager.Instance.Play(SfxType.BossMonsterAttack);
 
         _projectiles.RemoveAll(flying => flying == null);
         _projectiles.Add(projectile);
@@ -167,6 +168,9 @@ public class BossMonsterAI : MonoBehaviour
         // 피해만 무시하면 맞지 않았는데 데미지 숫자가 뜨므로 명단에서 뺀다.
         _monsterRegistry.Unregister(_boss);
         PlayTeleportEffect();
+
+        // 다시 나타날 때까지 이어질 만큼 길어서 한 번만 낸다.
+        SoundManager.Instance.Play(SfxType.BossMonsterTeleport);
         _boss.SetVisible(false);
 
         _state = State.Vanished;

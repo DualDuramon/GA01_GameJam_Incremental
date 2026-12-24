@@ -127,6 +127,7 @@ public class PlayerNormalAttack : MonoBehaviour
         _fallingMeteors.Add(meteor);
 
         _castVisual.Play(aimPoint, _currentCooldown);
+        SoundManager.Instance.Play(SfxType.MagicStart);
     }
 
     // 착탄한 마법은 남은 불티가 꺼진 뒤 스스로 파괴되므로 더 기억하지 않는다.

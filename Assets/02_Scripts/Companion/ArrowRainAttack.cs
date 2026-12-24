@@ -37,6 +37,7 @@ public class ArrowRainAttack : MonoBehaviour, ICompanionAttack
 
         ArrowRain rain = Instantiate(_arrowRainPrefab);
         rain.Launch(data, _launchPoint.position, target, _monsterRegistry);
+        SoundManager.Instance.Play(SfxType.ArrowFire);
 
         RemoveLandedRains();
         _flyingRains.Add(rain);

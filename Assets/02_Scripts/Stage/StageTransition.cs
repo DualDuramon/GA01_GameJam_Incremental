@@ -37,6 +37,7 @@ public class StageTransition : MonoBehaviour
     {
         GameObject portal = Instantiate(_portalPrefab, _portalPoint.position, _portalPoint.rotation);
         OpenPortal(portal);
+        SoundManager.Instance.Play(SfxType.TeleportMagic);
         await UniTask.Delay(TimeSpan.FromSeconds(_portalDuration), cancellationToken: cancellationToken);
 
         _fadeImage.enabled = true;

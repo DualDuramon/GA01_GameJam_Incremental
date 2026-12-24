@@ -148,12 +148,13 @@ public class ExperienceOrbSpawner : MonoBehaviour
 
     private void PlayArrivalEffect()
     {
-        // 여러 개가 연달아 도착해도 고리가 겹쳐 하얗게 뭉치지 않도록 한 번에 하나만 재생한다.
+        // 여러 개가 연달아 도착해도 고리가 겹쳐 하얗게 뭉치지 않도록 한 번에 하나만 재생한다. 소리도 이때만 낸다.
         if (_arrivalEffect.isPlaying)
             return;
 
         _arrivalEffect.transform.position = TargetPosition;
         _arrivalEffect.Play();
+        SoundManager.Instance.Play(SfxType.ExpGain);
     }
 
     /// <summary>

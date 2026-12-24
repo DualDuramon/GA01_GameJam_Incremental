@@ -136,6 +136,8 @@ public class BossBattleManager : MonoBehaviour
         _result.Hide();
         _normalHud.SetActive(false);
         _bossHud.SetActive(true);
+
+        SoundManager.Instance.PlayBgm(BgmType.Boss);
     }
 
     private void EnterNormalField()
@@ -147,6 +149,8 @@ public class BossBattleManager : MonoBehaviour
 
         _bossHud.SetActive(false);
         _normalHud.SetActive(true);
+
+        SoundManager.Instance.PlayBgm(BgmType.InGame);
     }
 
     private void HandleVictory()

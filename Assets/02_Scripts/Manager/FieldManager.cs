@@ -43,6 +43,7 @@ public class FieldManager : MonoBehaviour
 
         ChangeField(true);
         StartHunting();
+        SoundManager.Instance.PlayBgm(BgmType.InGame);
     }
 
     private void Update()

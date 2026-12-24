@@ -80,6 +80,8 @@ public class UI_UpgradeCard : MonoBehaviour
         if (!isBought)
             return;
 
+        SoundManager.Instance.Play(SfxType.Upgrade);
+
         // 연달아 사면 처음부터 다시 재생한다.
         _popTween?.Kill();
         transform.localScale = Vector3.one;
