@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: SwordWave_Tail
+  m_Shader: {fileID: 4800000, guid: 6c5d683c6ebd1e441a65fa1d67049c29, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _SHAPE_TAIL
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: 2999
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: c176552f06d9ab7418f2d8a88184d675, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NoiseTex:
+        m_Texture: {fileID: 2800000, guid: ea0f3637d4eae364fac3c9e0f2e0d72c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _NoiseSpeed: 0.6
+    - _NoiseTiling: 0.8
+    - _Opacity: 0.9
+    - _RimWidth: 0.025
+    - _Shape: 1
+    - _ShimmerBrightness: 0.35
+    - _ShimmerOffset: 0.03
+    - _TailLength: 1.5
+    - _WindSpeed: 1.2
+    - _WindTiling: 0.3
+    m_Colors:
+    - _CoreColor: {r: 3, g: 3, b: 3, a: 1}
+    - _EdgeColor: {r: 0.3, g: 0.7, b: 1, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

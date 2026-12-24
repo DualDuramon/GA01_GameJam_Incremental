@@ -1,17 +1,23 @@
+using System;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using UnityEngine;
-using UnityEngine.Rendering.Universal;
+using Random = UnityEngine.Random;
 
 /// <summary>
 /// 화살비 한 번. 화살 다발이 화면 밖으로 올라간 뒤 빛나는 화살이 표적 원 안에 차례로 쏟아진다.
-/// 마지막 화살이 꽂히는 순간 범위 피해를 1회 요청한다. 화살 수는 연출일 뿐이다.
+/// 쏟아지는 동안 범위 피해를 여러 번으로 나눠 요청하고, 마지막 타격은 마지막 화살이 꽂히는 순간이다.
+/// 화살 수는 연출일 뿐이며, 타격을 모두 더하면 공격 한 번의 피해가 된다.
 /// 풀링하지 않으며, 꽂힌 채 잠시 뒤 파괴된다.
 /// </summary>
 public class ArrowRain : MonoBehaviour
 {
     // 해바라기 씨앗 배열. 이 각도씩 돌리며 놓으면 원 안에 고르게 퍼진다.
     private const float GoldenAngle = 137.50776f;
+
+    [Header("타격")]
+    [Tooltip("총 피해를 나눠 주는 횟수. 화살이 같은 수만큼 꽂힐 때마다 한 번씩 때린다.")]
+    [SerializeField, Min(1)] private int _hitCount = 4;
 
     [Header("올라가는 화살")]
     [Tooltip("+Z가 촉인 모델.")]
@@ -36,19 +42,18 @@ public class ArrowRain : MonoBehaviour
     [Header("시간 (전체 시간에 대한 비율)")]
     [Tooltip("올라가는 시간.")]
     [SerializeField, Range(0f, 1f)] private float _riseRatio = 0.25f;
-    [Tooltip("첫 화살이 꽂히는 때. 마지막 화살은 항상 1, 곧 피해를 주는 순간에 꽂힌다.")]
+    [Tooltip("첫 화살이 꽂히는 때. 마지막 화살은 항상 1, 곧 마지막 타격 순간에 꽂힌다.")]
     [SerializeField, Range(0f, 1f)] private float _firstLandRatio = 0.5f;
     [Tooltip("화살 하나가 떨어지는 시간.")]
     [SerializeField, Range(0.01f, 1f)] private float _fallRatio = 0.17f;
-    [Tooltip("피해를 준 뒤 꽂힌 화살과 바닥 표시가 남아 있는 시간(초).")]
+    [Tooltip("마지막 타격 뒤 꽂힌 화살과 바닥 표시가 남아 있는 시간(초).")]
     [SerializeField, Min(0f)] private float _stuckDuration = 0.5f;
 
     [Header("빛")]
-    [Tooltip("공격 범위를 바닥에 보여주는 데칼.")]
-    [SerializeField] private DecalProjector _indicator;
-    [SerializeField, Min(0.1f)] private float _indicatorDepth = 2f;
-    [Tooltip("바닥 표시가 가운데에서 실제 범위까지 펼쳐지는 시간(초).")]
-    [SerializeField, Min(0f)] private float _indicatorOpenDuration = 0.44f;
+    [Tooltip("공격 범위를 바닥에 보여주는 마법진. 화살비와 함께 저절로 재생된다.")]
+    [SerializeField] private Transform _areaEffect;
+    [Tooltip("크기가 1일 때 마법진의 지름. 실제 범위에 맞춰 키우고 줄이는 데 쓴다.")]
+    [SerializeField, Min(0.1f)] private float _areaEffectDiameter = 5f;
     [Tooltip("화살이 꽂힌 자리마다 튀는 빛.")]
     [SerializeField] private ParticleSystem _landEffect;
     [SerializeField, Min(0)] private int _landEffectCount = 3;
@@ -59,13 +64,20 @@ public class ArrowRain : MonoBehaviour
     private Vector3 _origin;
     private Vector3 _rise;
     private Vector3 _fallOffset;
+    private CompanionAttackData _data;
+    private Vector3 _target;
+    private MonsterRegistry _registry;
     private int _landedCount;
+    private int _appliedHitCount;
     private bool _isCancelled;
 
     public bool HasLanded { get; private set; }
 
     public void Launch(in CompanionAttackData data, Vector3 origin, Vector3 target, MonsterRegistry registry)
     {
+        _data = data;
+        _target = target;
+        _registry = registry;
         transform.position = target;
 
         Vector3 forward = target - origin;
@@ -78,12 +90,12 @@ public class ArrowRain : MonoBehaviour
 
         CreateRisingArrows();
         CreateRainArrows(target, data.Range);
-        OpenIndicator(data.Range * 2f);
-        FlyAsync(data, target, registry).Forget();
+        _areaEffect.localScale = Vector3.one * (data.Range * 2f / _areaEffectDiameter);
+        FlyAsync().Forget();
     }
 
     /// <summary>
-    /// 피해 없이 없앤다. 파괴는 프레임 끝에 처리되므로, 그 전에 떨어져도 피해를 주지 않도록 표시해 둔다.
+    /// 남은 타격 없이 없앤다. 파괴는 프레임 끝에 처리되므로, 그 전에 화살이 꽂혀도 피해를 주지 않도록 표시해 둔다.
     /// </summary>
     public void Cancel()
     {
@@ -134,34 +146,16 @@ public class ArrowRain : MonoBehaviour
         }
     }
 
-    private void OpenIndicator(float diameter)
-    {
-        // 크기가 0인 데칼을 만들지 않도록 아주 작은 값에서 시작한다.
-        DOVirtual.Float(0.01f, diameter, _indicatorOpenDuration, SetIndicatorDiameter)
-            .SetEase(Ease.OutQuad)
-            .SetLink(gameObject);
-        SetIndicatorDiameter(0.01f);
-    }
-
-    private void SetIndicatorDiameter(float diameter)
-    {
-        _indicator.size = new Vector3(diameter, diameter, _indicatorDepth);
-    }
-
-    private async UniTaskVoid FlyAsync(CompanionAttackData data, Vector3 target, MonsterRegistry registry)
+    private async UniTaskVoid FlyAsync()
     {
         // 화살마다 트윈을 만들지 않고 진행도 하나로 모두 움직인다.
-        await DOVirtual.Float(0f, 1f, data.Duration, SetProgress)
+        await DOVirtual.Float(0f, 1f, _data.Duration, SetProgress)
             .SetEase(Ease.Linear)
             .ToUniTask(TweenCancelBehaviour.KillAndCancelAwait, destroyCancellationToken);
 
         if (_isCancelled)
             return;
 
-        HasLanded = true;
-        registry.ApplyCircleDamage(target, data.Range, data.Damage);
-
-        DOVirtual.Float(1f, 0f, _stuckDuration, fade => _indicator.fadeFactor = fade).SetLink(gameObject);
         Destroy(gameObject, _stuckDuration);
     }
 
@@ -188,6 +182,30 @@ public class ArrowRain : MonoBehaviour
                 var landing = new ParticleSystem.EmitParams { position = _landPoints[i], applyShapeToPosition = true };
                 _landEffect.Emit(landing, _landEffectCount);
             }
+        }
+
+        ApplyLandedHits();
+    }
+
+    private void ApplyLandedHits()
+    {
+        // 프레임이 밀려 여러 타격이 한꺼번에 지나가도 빠뜨리지 않는다.
+        int reachedHitCount = _landedCount * _hitCount / _rainArrows.Length;
+
+        // 타격이 마지막 적을 죽이면 그 자리에서 Cancel이 불릴 수 있으므로 매번 확인한다.
+        while (!_isCancelled && _appliedHitCount < reachedHitCount)
+        {
+            // 데미지 숫자는 소수점을 버리므로, 타격마다 정수로 나눠 합이 총 피해와 같게 한다. 예: 10 → 2, 3, 2, 3
+            double previousTotal = Math.Floor(_data.Damage * _appliedHitCount / _hitCount);
+            _appliedHitCount++;
+            bool isLastHit = _appliedHitCount == _hitCount;
+            double total = isLastHit
+                ? _data.Damage
+                : Math.Floor(_data.Damage * _appliedHitCount / _hitCount);
+
+            // 마지막 타격 전에 표시해야, 그 타격으로 소탕돼도 꽂힌 화살이 바로 사라지지 않는다.
+            HasLanded = isLastHit;
+            _registry.ApplyCircleDamage(_target, _data.Range, total - previousTotal);
         }
     }
 
