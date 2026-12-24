@@ -25,6 +25,8 @@ public class BossBattleManager : MonoBehaviour
     [SerializeField] private PlayerNormalAttack _playerAttack;
     [SerializeField] private CompanionManager _companionManager;
     [SerializeField] private ExperienceOrbSpawner _orbSpawner;
+    [Tooltip("쓰러진 마법사를 감싸는 이펙트. 평소에는 꺼 둔다.")]
+    [SerializeField] private GameObject _playerDefeatEffect;
 
     [Header("HUD")]
     [SerializeField] private GameObject _normalHud;
@@ -140,6 +142,7 @@ public class BossBattleManager : MonoBehaviour
     {
         // 패배하면 보스가 살아 있으므로 직접 끈다.
         _boss.gameObject.SetActive(false);
+        _playerDefeatEffect.SetActive(false);
         _fieldManager.ChangeField(true);
 
         _bossHud.SetActive(false);
@@ -162,6 +165,7 @@ public class BossBattleManager : MonoBehaviour
     private void HandleDefeat()
     {
         SaveDefeat();
+        _playerDefeatEffect.SetActive(true);
         _result.ShowDefeat();
     }
 

@@ -2973,6 +2973,71 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterCluster
   _radius: 4.5
+--- !u!1 &1552600584
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1552600587}
+  - component: {fileID: 1552600586}
+  - component: {fileID: 1552600585}
+  m_Layer: 0
+  m_Name: PlayerHitVignette
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1552600585
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1552600584}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a02682a55984ca48b2dba1afa5c693f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHitVignette
+  _playerHealth: {fileID: 2126220604772841064}
+  _volume: {fileID: 1552600586}
+  _duration: 0.5
+--- !u!114 &1552600586
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1552600584}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 1
+  blendDistance: 0
+  weight: 0
+  sharedProfile: {fileID: 11400000, guid: 0f48c91b7da68874db506767413c75fc, type: 2}
+--- !u!4 &1552600587
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1552600584}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1575897947
 GameObject:
   m_ObjectHideFlags: 0
@@ -3012,6 +3077,7 @@ MonoBehaviour:
   _playerAttack: {fileID: 6226074886574193450}
   _companionManager: {fileID: 1604329529}
   _orbSpawner: {fileID: 1851358657}
+  _playerDefeatEffect: {fileID: 2126220604772841067}
   _normalHud: {fileID: 880661402}
   _bossHud: {fileID: 1132678225}
   _upgradeBar: {fileID: 360161937833996079}
@@ -4233,35 +4299,35 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 702319796342093632, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 702319796342093632, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 702319796342093632, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 542.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 702319796342093632, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -96
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 858205134053124242, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 858205134053124242, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 858205134053124242, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 974.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 858205134053124242, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -96
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1399196377057085749, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: m_fontColor32.rgba
@@ -4381,19 +4447,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4591900125558261671, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4591900125558261671, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4591900125558261671, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 758.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4591900125558261671, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -96
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5563791468706856705, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: m_fontColor32.rgba
@@ -4413,19 +4479,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6175713170439118502, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6175713170439118502, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6175713170439118502, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 110.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6175713170439118502, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -96
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7792662159325178122, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: _monsterRegistry
@@ -4433,19 +4499,19 @@ PrefabInstance:
       objectReference: {fileID: 563976397}
     - target: {fileID: 8159322084931506497, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8159322084931506497, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8159322084931506497, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 326.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8159322084931506497, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -96
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8748188454803804212, guid: 60969e7a29435c84f9aa6b71beaa1d54, type: 3}
       propertyPath: m_fontColor32.rgba
@@ -4676,6 +4742,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 597eafca68b989a4c955b2f3407685a3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCastVisual
+--- !u!1 &2126220604772841067 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4108148265541539712, guid: 2dfdbd7aefda9624d90b27f4c757f88a, type: 3}
+  m_PrefabInstance: {fileID: 2126220604772841063}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2474165301122452305 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5104647300794602562, guid: 2dfdbd7aefda9624d90b27f4c757f88a, type: 3}
@@ -4882,3 +4953,4 @@ SceneRoots:
   - {fileID: 1126707185}
   - {fileID: 841657808}
   - {fileID: 2074205619}
+  - {fileID: 1552600587}

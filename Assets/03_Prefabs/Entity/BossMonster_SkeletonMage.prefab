@@ -101,7 +101,9 @@ MonoBehaviour:
   _projectilePrefab: {fileID: 1783068711363121016, guid: 71b7eb51c3eeca346a2485a761a599ff, type: 3}
   _animator: {fileID: 2178081201390824299}
   _castDelay: 0.2
-  _teleportEffectPrefab: {fileID: 439682714516546187, guid: 6e2d5c22d6c4c9d4a8ff0ed264bec010, type: 3}
+  _castEffectPrefab: {fileID: 2280160350090217445, guid: 0f8062209e9ef4c4d81c31a4fed5c057, type: 3}
+  _castEffectLifetime: 1
+  _teleportEffectPrefab: {fileID: 5834624892397068428, guid: 1661a08b0520b704b927cfbb1f3db5fa, type: 3}
   _teleportEffectLifetime: 1.5
   _arena: {fileID: 0}
   _player: {fileID: 0}

@@ -290,7 +290,7 @@ DesertField [끔]   Map_Desert(프리팹), TestMonsters
 
 **결정**
 
-- `BossProjectile`은 DOTween으로 이동하고 UniTask로 끝나기를 기다린다. 끝나는 순간 `PlayerHealth.TakeDamage`를 부르고 폭발을 만든다. 대기는 `TweenCancelBehaviour.KillAndCancelAwait`로 한다. 기본값은 취소돼도 정상 완료로 처리해, 파괴된 구체가 피해를 준다.
+- `BossProjectile`은 DOTween으로 이동하고 UniTask로 끝나기를 기다린다. 끝나는 순간 `PlayerHealth.TakeDamage`를 부르고 구체를 없앤다. 대기는 `TweenCancelBehaviour.KillAndCancelAwait`로 한다. 기본값은 취소돼도 정상 완료로 처리해, 파괴된 구체가 피해를 준다.
 - 풀링하지 않고 만들고 파괴한다. `BossMonsterAI`가 날아가는 구체를 기억했다가 `Stop()`에서 파괴한다.
 - `PlayerHealth`를 `Player_Sorcerer`에 붙인다. HP를 줄이고, 보스전을 시작할 때 가득 채운다. 최대 HP는 `BossBattleData`에서 읽는다.
 - `PlayerHealth`가 피격을 이벤트로 알린다. `UI_DamageTextSpawner`와 HP 바가 듣는다.
@@ -306,7 +306,7 @@ DesertField [끔]   Map_Desert(프리팹), TestMonsters
 
 **결과**
 
-- 좋아지는 점: 피해와 폭발이 어긋나지 않는다. 구체는 화면 표시를 모른다.
+- 좋아지는 점: 피해와 구체의 도착이 어긋나지 않는다. 구체는 화면 표시를 모른다.
 - 감수할 점: 데미지 숫자 스포너가 명단과 마법사 두 곳을 듣는다.
 
 ---
@@ -481,19 +481,27 @@ DesertField [끔]   Map_Desert(프리팹), TestMonsters
 | 용도 | 원본 | 바꾸는 것 |
 | --- | --- | --- |
 | 포탈 | `Portal blue` | 크기 |
-| 보스의 구체 | `HCFX_ElementOrb_01` | 붉은색, 크기 |
-| 순간이동 | `HCFX_Portal_01` | 반복을 끄고 짧게 |
-| 구체의 폭발 | 기존 `MeteorExplosion` | 붉은색, 크기 |
+| 보스의 구체 | `explosion_dark`(2026-12-24 변경) | 한 발만, 크기. 이동은 `BossProjectile`이 맡는다 |
+| 보스의 시전 | `HCFX_Flash_04`(2026-12-24 추가) | 크기 0.5배. 구체와 같은 순간에 지팡이 끝에 만들고, 모델의 2.6배 크기를 물려받지 않도록 부모를 두지 않는다 |
+| 순간이동 | `HCFX_MagicCircle_03`(2026-12-24 변경) | 2배속(1초에 끝남), 바닥에서 0.2 위 |
+| 마법사 패배 | `Magic shield blue`, `HCFX_MagicCircle_03`(2026-12-24 추가) | 보호막은 원본 그대로 쓴다. 더 투명하게 만들었더니 잘 보이지 않아 되돌렸다. 마법진은 파란색, 0.45배. 마법사 프리팹의 꺼진 자식 `DefeatEffect`이며 `BossBattleManager`가 패배할 때 켜고 암전에서 끈다 |
+| 구체의 폭발 | 없음(2026-12-24 변경) | 구체가 닿은 자리에 피격 이펙트를 내지 않는다 |
 | 보스 처치 | `explosion_dark` | 폭발 부분만 |
 
-- 복사본은 `Assets/05_VFX/BossBattle/`에 둔다. 포탈은 쓰는 머티리얼과 텍스처도 함께 복사한다. 그러면 `Magic effects pack` 전체를 커밋하지 않아도 된다.
-- 포탈 프리팹은 `StageTransition`의 인스펙터에 연결한다. WebGL에서 문제가 생기면 `HCFX_Portal_01`로 바꾼다. 그때는 순간이동 이펙트를 연기로 바꾼다.
+- 복사본은 `Assets/05_VFX/BossBattle/`에, 마법사 패배는 `Assets/05_VFX/PlayerDefeat/`에 둔다. 포탈은 쓰는 머티리얼과 텍스처도 함께 복사한다. 그러면 `Magic effects pack` 전체를 커밋하지 않아도 된다.
+- 포탈 프리팹은 `StageTransition`의 인스펙터에 연결한다. WebGL에서 문제가 생기면 `HCFX_Portal_01`로 바꾼다. 순간이동은 이제 마법진을 쓰므로 겹치지 않는다(2026-12-24 변경).
 - 설산 맵은 `LMHPOLY`의 눈 덮인 나무, 바위, 얼음 프리팹을 배치하고, 바닥은 눈 색 머티리얼을 새로 만들어 쓴다.
+- **피격 비네팅(2026-12-24 추가):** 후처리 비네트를 재활용한다(사용자 결정). 붉은 Vignette만 담은 전역 Volume을 하나 더 두고, `PlayerHitVignette`가 `PlayerHealth.Damaged`를 받아 `weight`를 1로 올렸다가 0으로 줄인다.
+  - 기본 프로필의 Vignette가 이미 켜져 있어(강도 0.2) 드로우콜, 렌더 패스, 셰이더 변형이 늘지 않는다. `weight`가 0인 Volume은 URP가 건너뛴다. URP 소스를 읽고 판단했으며, 성능을 재 보지는 않았다(**미확인**).
+  - 색은 화면색에 곱해지므로 맵에 따라 빨강의 밝기가 다르다.
+  - Volume은 Default 레이어에 둔다. 카메라의 Volume 마스크가 Default만 본다.
+  - **제안:** 강도 0.45, 우선순위 1, 프로필은 `Assets/05_VFX/BossBattle/PlayerHitVignetteProfile.asset`
 
 **검토한 대안**
 
 - **포탈에 `HCFX_Portal_01`:** 이미 저장소에 있고 URP용 셰이더다. 하지만 문보다는 순간이동 장치처럼 보인다.
 - **포탈에 `HCFX_Portal_02`:** 작고 옅으며, 금색이 경험치 구슬과 겹친다.
+- **피격 비네팅에 UI 이미지:** HUD까지 덮고 모든 맵에서 같은 빨강이 나온다. 하지만 보이는 동안 큰 반투명 그리기가 하나 늘어, 사용자가 더 가벼운 후처리 방식을 골랐다.
 
 **결과**
 
@@ -627,7 +635,8 @@ BossMonster  PlayerHealth   MonsterRegistry ──→ IDamageable
 | 6장 | HP 바는 0 아래로 내려가지 않음, 줄여 쓰기 | ADR-11 |
 | 7장 | 보스 모습과 자세 | ADR-13 |
 | 7장 | 구체, 순간이동, 처치, 포탈 이펙트 | ADR-12 |
-| 7장 | 마법사 패배 모습 없음 | ADR-07 (HP만 바뀐다) |
+| 7장 | 마법사 피격 비네팅 | ADR-12 |
+| 7장 | 마법사 패배 | ADR-07 (HP만 바뀐다), ADR-12 (이펙트) |
 | 7장 | 설산 맵, 카메라와 마법사 위치 유지 | ADR-03, ADR-12 |
 | 8장 | 테스트 해골 부활 중지와 다시 놓기, `E` 키 유지 | ADR-03 |
 | 8장 | 테스트용 보스 해골 제거 | ADR-13 |

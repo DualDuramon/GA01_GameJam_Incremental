@@ -31,6 +31,11 @@ public class BossMonsterAI : MonoBehaviour
     [Tooltip("시전 동작을 시작한 뒤 구체가 나올 때까지의 시간(초). 지팡이를 높이 든 순간에 맞춘다. 더 늦추면 지팡이가 낮아져 구체가 절벽을 뚫는다.")]
     [SerializeField, Min(0f)] private float _castDelay = 0.2f;
 
+    [Header("시전 이펙트")]
+    [Tooltip("구체가 나오는 순간 지팡이 끝에서 번쩍인다.")]
+    [SerializeField] private GameObject _castEffectPrefab;
+    [SerializeField, Min(0f)] private float _castEffectLifetime = 1f;
+
     [Header("순간이동 이펙트")]
     [SerializeField] private GameObject _teleportEffectPrefab;
     [SerializeField, Min(0f)] private float _teleportEffectLifetime = 1.5f;
@@ -143,6 +148,9 @@ public class BossMonsterAI : MonoBehaviour
 
         BossProjectile projectile = Instantiate(_projectilePrefab, _muzzle.position, Quaternion.identity);
         projectile.Launch(_player, data.AttackDamage, data.ProjectileDuration);
+
+        // 지팡이에 붙이면 모델의 크기를 물려받고, 순간이동할 때 함께 꺼진다.
+        Destroy(Instantiate(_castEffectPrefab, _muzzle.position, Quaternion.identity), _castEffectLifetime);
 
         _projectiles.RemoveAll(flying => flying == null);
         _projectiles.Add(projectile);
