@@ -25,7 +25,7 @@ public class UpgradeSpecTests
                 CreateStage("메테오", 14d, 5.8f, 0.4f, 40000d),
             },
             Damage = new RepeatUpgradeSpec { FirstCost = 10d, CostGrowth = 1.18, EffectGrowth = 1.22 },
-            SpellBook = new RepeatUpgradeSpec { FirstCost = 120d, CostGrowth = 1.9, EffectGrowth = 1.25 },
+            SpellBook = new RepeatUpgradeSpec { FirstCost = 50d, CostGrowth = 1.5, EffectGrowth = 1.5 },
             Companions = new[]
             {
                 new CompanionSpec
@@ -89,9 +89,9 @@ public class UpgradeSpecTests
         }
     }
 
-    [TestCase(1, 120d, 1d)]
-    [TestCase(2, 228d, 1.25)]
-    [TestCase(3, 434d, 1.5625)]
+    [TestCase(1, 50d, 1d)]
+    [TestCase(2, 75d, 1.5)]
+    [TestCase(3, 113d, 2.25)]
     public void SpellBook_MatchesSpec(int level, double cost, double multiplier)
     {
         Assert.That(GetCost(UpgradeType.SpellBook, level), Is.EqualTo(cost));

@@ -23,7 +23,7 @@ public class PurchaseUpgradeUseCaseTests
 
     [TestCase(UpgradeType.MagicStage, 150d)]
     [TestCase(UpgradeType.Damage, 10d)]
-    [TestCase(UpgradeType.SpellBook, 120d)]
+    [TestCase(UpgradeType.SpellBook, 50d)]
     public void Execute_ExactCost_SpendsAndRaisesOnlyThatLevel(UpgradeType type, double cost)
     {
         _wallet.Gain(new Experience(cost));

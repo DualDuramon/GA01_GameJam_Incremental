@@ -61,9 +61,9 @@ MonoBehaviour:
       CostGrowth: 1.18
       EffectGrowth: 1.22
     SpellBook:
-      FirstCost: 120
-      CostGrowth: 1.9
-      EffectGrowth: 1.25
+      FirstCost: 50
+      CostGrowth: 1.5
+      EffectGrowth: 1.5
     Companions:
     - Type: 3
       UnlockJam: 5
