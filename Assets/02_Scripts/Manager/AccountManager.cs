@@ -9,12 +9,18 @@ using UnityEngine;
 /// </summary>
 public class AccountManager : MonoBehaviour
 {
-    [Tooltip("서버 주소. 공개할 때는 https 주소로 바꾼다.")]
-    [SerializeField] private string _serverUrl = "http://127.0.0.1:8000";
+    [Tooltip("서버 주소. 공개 빌드에서는 https 주소만 쓸 수 있다.")]
+    [SerializeField] private string _serverUrl = "https://ga01-gamejam-server.onrender.com";
 
     private SignUpUseCase _signUpUseCase;
     private LoginUseCase _loginUseCase;
     private GameClock _clock;
+    private ServerClient _client;
+
+    /// <summary>
+    /// false면 잠든 서버가 깨어나기를 기다리는 중이다.
+    /// </summary>
+    public bool IsServerReady => _client.IsReady;
 
     private void Awake()
     {
@@ -25,14 +31,17 @@ public class AccountManager : MonoBehaviour
         _clock = new GameClock(() => Time.realtimeSinceStartupAsDouble);
 
         // 이전 계정의 토큰이 남지 않도록 이 씬이 열릴 때마다 새로 만든다.
-        var client = new ServerClient(_serverUrl);
-        var accountRepository = new ServerAccountRepository(client);
+        _client = new ServerClient(_serverUrl);
+        var accountRepository = new ServerAccountRepository(_client);
         _signUpUseCase = new SignUpUseCase(accountRepository);
 
         // 계정은 토큰으로 구분하므로 계정 ID를 쓰지 않는다.
         _loginUseCase = new LoginUseCase(
             accountRepository,
-            _ => CreatePlayerData(new ServerPlayerDataRepository(client, _clock)));
+            _ => CreatePlayerData(new ServerPlayerDataRepository(_client, _clock)));
+
+        // 입력하는 동안 깨어나도록 화면이 열리자마자 시작한다.
+        _client.WakeAsync(destroyCancellationToken).Forget();
     }
 
     /// <summary>

@@ -71,6 +71,12 @@ public class LoginResponse : TokenResponse
 }
 
 [Preserve]
+public class ServerTimeResponse
+{
+    [JsonProperty("server_time", Required = Required.Always)] public DateTime ServerTime;
+}
+
+[Preserve]
 public class SaveResponse
 {
     [JsonProperty("saved_at", Required = Required.Always)] public DateTime SavedAt;

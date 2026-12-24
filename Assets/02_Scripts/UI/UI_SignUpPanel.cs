@@ -10,6 +10,7 @@ using UnityEngine.UI;
 public class UI_SignUpPanel : MonoBehaviour
 {
     private const string ProcessingText = "가입 중...";
+    private const string ConnectingText = "서버 연결 중...";
     private const string SuccessMessage = "가입되었습니다. 로그인해 주세요.";
 
     [SerializeField] private AccountManager _accountManager;
@@ -32,7 +33,7 @@ public class UI_SignUpPanel : MonoBehaviour
     {
         string originalText = _submitText.text;
         _login.SetLocked(true);
-        _submitText.text = ProcessingText;
+        _submitText.text = _accountManager.IsServerReady ? ProcessingText : ConnectingText;
 
         var result = AccountResult.Failed;
 

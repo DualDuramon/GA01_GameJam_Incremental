@@ -20,6 +20,8 @@ public class ServerAccountRepository : IAccountRepository
     {
         try
         {
+            await _client.WaitUntilReadyAsync(cancellationToken);
+
             await _client.PostAsync<SignUpResponse>(
                 "/auth/signup",
                 new AccountRequest { Email = email, Password = password },
@@ -43,6 +45,8 @@ public class ServerAccountRepository : IAccountRepository
     {
         try
         {
+            await _client.WaitUntilReadyAsync(cancellationToken);
+
             LoginResponse response = await _client.PostAsync<LoginResponse>(
                 "/auth/login",
                 new AccountRequest { Email = email, Password = password },

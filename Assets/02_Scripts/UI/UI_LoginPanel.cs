@@ -12,6 +12,7 @@ public class UI_LoginPanel : MonoBehaviour
 {
     private const string GameSceneName = "GameScene";
     private const string ProcessingText = "로그인 중...";
+    private const string ConnectingText = "서버 연결 중...";
     private const string SuccessMessage = "로그인되었습니다.";
 
     [SerializeField] private AccountManager _accountManager;
@@ -38,7 +39,7 @@ public class UI_LoginPanel : MonoBehaviour
     {
         string originalText = _submitText.text;
         _login.SetLocked(true);
-        _submitText.text = ProcessingText;
+        _submitText.text = _accountManager.IsServerReady ? ProcessingText : ConnectingText;
 
         var result = AccountResult.Failed;
 

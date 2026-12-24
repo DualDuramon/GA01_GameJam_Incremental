@@ -1,3 +1,4 @@
+using System;
 using System.Text;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -14,6 +15,10 @@ public class ServerClient
     // 기획서가 정한, 응답을 기다리는 시간(초).
     private const int RequestTimeout = 10;
 
+    // 무료 서버는 요청이 없으면 잠들고, 깨어나는 데 1분쯤 걸린다.
+    private const double ReadyTimeout = 90d;
+    private const double WakeRetryInterval = 2d;
+
     private static readonly JsonSerializerSettings Settings = new()
     {
         // 없으면 회복 시각이 PC의 시간대만큼 어긋난다.
@@ -25,6 +30,11 @@ public class ServerClient
     private string _accessToken;
     private string _refreshToken;
 
+    /// <summary>
+    /// 서버가 한 번이라도 응답했는지.
+    /// </summary>
+    public bool IsReady { get; private set; }
+
     public ServerClient(string baseUrl)
     {
         _baseUrl = baseUrl.TrimEnd('/');
@@ -34,6 +44,49 @@ public class ServerClient
     {
         _accessToken = tokens.AccessToken;
         _refreshToken = tokens.RefreshToken;
+    }
+
+    /// <summary>
+    /// 잠든 서버가 응답할 때까지 되풀이해 요청한다.
+    /// </summary>
+    public async UniTaskVoid WakeAsync(CancellationToken cancellationToken)
+    {
+        while (!IsReady)
+        {
+            try
+            {
+                await SendAsync<ServerTimeResponse>(
+                    UnityWebRequest.kHttpVerbGET,
+                    "/server-time",
+                    null,
+                    null,
+                    cancellationToken);
+
+                IsReady = true;
+            }
+            catch (ServerException)
+            {
+                await UniTask.Delay(
+                    TimeSpan.FromSeconds(WakeRetryInterval),
+                    DelayType.UnscaledDeltaTime,
+                    cancellationToken: cancellationToken);
+            }
+        }
+    }
+
+    /// <summary>
+    /// 서버가 깨어날 때까지 기다린다. 너무 오래 걸리면 ServerException을 던진다.
+    /// </summary>
+    public async UniTask WaitUntilReadyAsync(CancellationToken cancellationToken)
+    {
+        bool isTimedOut = await UniTask
+            .WaitUntil(() => IsReady, cancellationToken: cancellationToken)
+            .TimeoutWithoutException(TimeSpan.FromSeconds(ReadyTimeout), DelayType.UnscaledDeltaTime);
+
+        if (isTimedOut)
+        {
+            throw new ServerException(ServerErrorCode.NoResponse, 0);
+        }
     }
 
     /// <summary>
