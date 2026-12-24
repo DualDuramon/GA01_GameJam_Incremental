@@ -136,6 +136,7 @@ public class MonsterSpawner : MonoBehaviour
         }
 
         ShowMagicCircle(cluster.transform.position);
+        SoundManager.Instance.Play(SfxType.MonsterSpawn);
     }
 
     private void ShowMagicCircle(Vector3 position)

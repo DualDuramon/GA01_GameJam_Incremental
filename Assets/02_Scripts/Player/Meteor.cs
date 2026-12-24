@@ -54,6 +54,8 @@ public class Meteor : MonoBehaviour
     [SerializeField] private float _destroyDelayAfterImpact = 2.2f;
     [Tooltip("착탄하는 순간의 카메라 흔들림. 여러 발이어도 한 번만 흔든다.")]
     [SerializeField] private CameraShakeType _shakeType = CameraShakeType.Small;
+    [Tooltip("착탄음. 여러 발이면 한 발이 닿을 때마다 낸다.")]
+    [SerializeField] private SfxType _impactSfx = SfxType.SingleMagic;
 
     private bool _isCancelled;
 
@@ -87,6 +89,7 @@ public class Meteor : MonoBehaviour
         HasLanded = true;
         data.Registry.ApplyCircleDamage(data.ImpactPoint, data.Radius, data.Damage);
         data.CameraShaker.Play(_shakeType);
+        SoundManager.Instance.Play(_impactSfx);
 
         GameObject explosion = Instantiate(_explosionPrefab, data.ImpactPoint, Quaternion.identity);
         explosion.transform.localScale = Vector3.one * (data.Radius / _explosionBaseRadius);
@@ -130,10 +133,14 @@ public class Meteor : MonoBehaviour
                 sequence.InsertCallback(startTime, () => missile.gameObject.SetActive(true));
             }
 
-            // 마지막 발은 착탄 처리에서 폭발과 함께 끈다.
+            // 마지막 발은 착탄 처리에서 폭발과 함께 끄고 소리를 낸다.
             if (i < missileCount - 1)
             {
-                sequence.InsertCallback(startTime + missileFallDuration, () => ExtinguishHeads(missile));
+                sequence.InsertCallback(startTime + missileFallDuration, () =>
+                {
+                    ExtinguishHeads(missile);
+                    SoundManager.Instance.Play(_impactSfx);
+                });
             }
         }
 

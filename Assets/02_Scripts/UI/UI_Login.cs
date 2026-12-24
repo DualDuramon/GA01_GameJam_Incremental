@@ -35,6 +35,11 @@ public class UI_Login : MonoBehaviour
         Show(_loginPanel);
     }
 
+    private void Start()
+    {
+        SoundManager.Instance.PlayBgm(BgmType.Login);
+    }
+
     private void Update()
     {
         Keyboard keyboard = Keyboard.current;

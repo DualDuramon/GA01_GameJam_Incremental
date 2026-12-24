@@ -173,6 +173,12 @@ public class ArrowRain : MonoBehaviour
             if (remaining > 1f)
                 break;
 
+            // 첫 화살이 떨어지기 시작하는 순간 화살비 소리를 한 번만 낸다.
+            if (i == 0 && !_rainArrows[i].gameObject.activeSelf)
+            {
+                SoundManager.Instance.Play(SfxType.ArrowGrounded);
+            }
+
             _rainArrows[i].gameObject.SetActive(true);
             _rainArrows[i].position = _landPoints[i] + _fallOffset * Mathf.Max(0f, remaining);
 
